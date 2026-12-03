@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
@@ -28,8 +29,13 @@ def ring() -> FakeRing:
     return FakeRing()
 
 
-async def _unload(hass: HomeAssistant, entry: object) -> bool:
-    return True
+# The fake "ring" counts as a core integration: since HA 2026.12 a core integration must return None from
+# async_unload_entry (a bool is logged as an error and the unload fails), older HA versions expect True
+_UNLOAD_RESULT = None if hasattr(config_entries, "_async_process_entry_method_result") else True
+
+
+async def _unload(hass: HomeAssistant, entry: object) -> bool | None:
+    return _UNLOAD_RESULT
 
 
 @pytest.fixture

@@ -77,8 +77,8 @@ rules:
     status: done
     comment: Entitäten hängen am vorhandenen Gerät der Ring-Integration (device_entry), kein zweites Gerät.
   diagnostics:
-    status: todo
-    comment: Noch kein Diagnose-Download.
+    status: done
+    comment: Diagnose-Download ohne PIN, Namen, IDs und Benutzer (diagnostics.py).
   discovery-update-info:
     status: exempt
     comment: Keine Erkennung; die Geräte kommen aus der Ring-Integration.

@@ -153,6 +153,7 @@ data:
 - **"Unlock duration" is missing.** It exists only on analog systems, as in the Ring app.
 - **Entities unavailable.** The Ring integration is unloaded or Ring does not answer; once it is loaded again, Ring Intercom Plus reloads.
 - **"Ring did not accept the command".** Ring rejected it or changed the API. Please open an issue with the log lines.
+- **Diagnostics:** **Settings > Devices & services > Ring Intercom Plus > three dots > Download diagnostics** gives the intercom settings and the state of Next ring opens, without PIN, names, IDs or users. Attach it to an issue.
 - **Debug log:**
 
   ```yaml

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Diagnostics download:** Settings > Devices & services > Ring Intercom Plus > three dots > Download diagnostics now gives the intercom settings, the state of Next ring opens, Last opened and missed push messages. PIN, names, IDs, the schedule helper and users are left out, so it can be attached to an issue.
+- Tests: checked against Home Assistant 2026.12; the fake Ring entry in the tests now unloads the way Home Assistant 2026.12 expects from a core integration.
+
 ## 26.11.2 – 11.11.2026
 
 - **Next ring opens with a time window:** new number "Next ring opens: time window" (1 to 480 minutes) and action `ring_plus.next_ring_opens` with an optional `duration`. 1 minute stays the default and works as before (the intercom's own 60 seconds). Longer windows are handled by Home Assistant: it opens the door when the next ring arrives by push, then the switch turns off. A ring seen only later through "Last activity" never opens the door. The window survives restarts and is never longer than 8 hours.

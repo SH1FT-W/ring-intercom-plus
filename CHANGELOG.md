@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.1 – 03.12.2026
+
 - **Diagnostics download:** Settings > Devices & services > Ring Intercom Plus > three dots > Download diagnostics now gives the intercom settings, the state of Next ring opens, Last opened and missed push messages. PIN, names, IDs, the schedule helper and users are left out, so it can be attached to an issue.
 - Tests: checked against Home Assistant 2026.12; the fake Ring entry in the tests now unloads the way Home Assistant 2026.12 expects from a core integration.
 

@@ -28,6 +28,14 @@ TO_REDACT = {
     "email",
     "name",
     "description",
+    "id",
+    "owner",
+    "first_name",
+    "last_name",
+    "phone",
+    "ssid",
+    "ip_address",
+    "local_ip",
 }
 
 

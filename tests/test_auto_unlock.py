@@ -712,3 +712,42 @@ async def test_unload_after_slow_opening_uses_up_window(
     assert len(ring.rpcs("unlock_door")) == 1
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=6))  # "unlocked" display of the late opening
     await hass.async_block_till_done()
+
+
+async def test_settings_unreadable_keeps_ding_and_door_opener(
+    hass: HomeAssistant, ring: FakeRing, setup: MockConfigEntry
+) -> None:
+    """Settings poll fails (cloud hiccup): only the settings entities go unavailable. Ding, call active, last
+    opened, the door opener, the restart button and the time window do not depend on the settings and keep
+    working, so a ring in the next 5 minutes is not lost and the door can still be opened."""
+    coordinator = setup.runtime_data.intercoms[0]
+
+    async def broken() -> dict:
+        raise RuntimeError("Cloud weg")
+
+    coordinator.api.async_get_intercom_settings = broken  # type: ignore[method-assign]
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    for entity_id in (
+        "switch.front_door_ring_to_open",
+        "number.front_door_offnungsdauer",
+        "sensor.front_door_anlagentyp",
+        "sensor.front_door_entsperr_modus",
+    ):
+        assert hass.states.get(entity_id).state == "unavailable", entity_id
+    for entity_id in (
+        "binary_sensor.front_door_klingel",
+        "binary_sensor.front_door_anruf_aktiv",
+        "sensor.front_door_zuletzt_geoffnet",
+        "sensor.front_door_hardware_revision",
+        "button.front_door_neustart",
+        WINDOW,
+        LOCK,
+    ):
+        assert hass.states.get(entity_id).state != "unavailable", entity_id
+
+    await _ding(hass)
+    assert hass.states.get("binary_sensor.front_door_klingel").state == "on"
+    await _call(hass, "lock", "unlock", LOCK)
+    assert hass.states.get(LOCK).state == "unlocked"
+    assert len(ring.rpcs("unlock_door")) == 1

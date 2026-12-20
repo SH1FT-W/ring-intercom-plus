@@ -15,6 +15,9 @@ class RingPlusEntity(CoordinatorEntity[IntercomCoordinator]):
     """Gemeinsamer Unterbau."""
 
     _attr_has_entity_name = True
+    # Only entities that show the polled intercom settings go unavailable when that poll fails. Rings, the
+    # door opener, "last opened" and the time window come from push, commands and saved state.
+    _uses_settings = True
 
     def __init__(self, coordinator: IntercomCoordinator, key: str) -> None:
         super().__init__(coordinator)
@@ -23,6 +26,10 @@ class RingPlusEntity(CoordinatorEntity[IntercomCoordinator]):
         # Seit HA 2026.9 gelten Gerätekennungen nur je Integration → per device_entry ans vorhandene
         # Ring-Gerät hängen (wie HA-Helfer), statt mit device_info ein zweites Gerät anzulegen
         self.device_entry = coordinator.device_entry
+
+    @property
+    def available(self) -> bool:
+        return super().available if self._uses_settings else True
 
     async def _run[T](self, call: Awaitable[T]) -> T:
         """Befehl ausführen; jeder Fehler der Ring-Cloud wird eine übersetzte Meldung in der Oberfläche."""

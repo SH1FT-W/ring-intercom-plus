@@ -21,10 +21,11 @@ PARALLEL_UPDATES = 0
 @dataclass(frozen=True, kw_only=True)
 class RingPlusSensorDescription(SensorEntityDescription):
     value: Callable[[IntercomCoordinator], Any]
+    uses_settings: bool = True
 
 
 SENSORS: tuple[RingPlusSensorDescription, ...] = (
-    RingPlusSensorDescription(key="hw_revision", value=lambda c: c.hw_revision),
+    RingPlusSensorDescription(key="hw_revision", value=lambda c: c.hw_revision, uses_settings=False),
     RingPlusSensorDescription(key="intercom_type", value=lambda c: (c.data or {}).get("intercom_type")),
     RingPlusSensorDescription(key="unlock_mode", value=lambda c: (c.data or {}).get("unlock_mode")),
 )
@@ -47,6 +48,7 @@ class RingPlusSensor(RingPlusEntity, SensorEntity):
     def __init__(self, coordinator: IntercomCoordinator, description: RingPlusSensorDescription) -> None:
         super().__init__(coordinator, description.key)
         self.entity_description = description
+        self._uses_settings = description.uses_settings
 
     @property
     def native_value(self) -> Any:
@@ -56,6 +58,7 @@ class RingPlusSensor(RingPlusEntity, SensorEntity):
 class LastOpenedSensor(RingPlusEntity, SensorEntity):
     """When the door was last opened, and how (attribute `source`, HA user in `user`). Survives restarts."""
 
+    _uses_settings = False
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
     def __init__(self, coordinator: IntercomCoordinator) -> None:

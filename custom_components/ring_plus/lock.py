@@ -31,6 +31,8 @@ async def async_setup_entry(
 
 
 class DoorLock(RingPlusEntity, LockEntity):
+    _uses_settings = False
+
     def __init__(self, coordinator: IntercomCoordinator, code: str) -> None:
         super().__init__(coordinator, "door")
         self._code = code

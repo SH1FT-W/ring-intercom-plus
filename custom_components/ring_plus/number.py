@@ -52,6 +52,7 @@ class UnlockDurationNumber(RingPlusEntity, NumberEntity):
 class AutoUnlockWindowNumber(RingPlusEntity, NumberEntity):
     """How long "Next ring opens" stays on, in minutes. 1 = the intercom's own 60 s mode (default)."""
 
+    _uses_settings = False
     _attr_entity_category = EntityCategory.CONFIG
     _attr_native_min_value = AUTO_UNLOCK_WINDOW_MIN
     _attr_native_max_value = AUTO_UNLOCK_WINDOW_MAX

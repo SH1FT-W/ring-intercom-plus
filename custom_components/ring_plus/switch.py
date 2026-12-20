@@ -37,14 +37,12 @@ class AutoUnlockSwitch(RingPlusEntity, SwitchEntity):
     the options, the switch is also on while the schedule is on (every ring opens); off pauses the period.
     """
 
+    # Must stay switchable off while the settings cannot be read: Home Assistant's window or the schedule
+    # keep opening the door on a ring regardless of the settings poll
+    _uses_settings = False
+
     def __init__(self, coordinator: IntercomCoordinator) -> None:
         super().__init__(coordinator, "auto_unlock")
-
-    @property
-    def available(self) -> bool:
-        # Must stay switchable off while the settings cannot be read: Home Assistant's window or the schedule
-        # keep opening the door on a ring regardless of the settings poll
-        return True
 
     @property
     def is_on(self) -> bool:

@@ -41,7 +41,7 @@ Everything goes through the Ring cloud, using the requests the Ring app sends. R
 The **official Ring integration** must be set up and show the intercom as a device, with its event entities for ding and intercom unlock enabled.
 
 1. **Install it.** Ring Intercom Plus is a custom repository. Under **Settings > Marketplace** (called HACS before Home Assistant 2026.11), open the three dots menu, choose **Custom repositories** and add `https://github.com/SH1FT-W/ring-intercom-plus` with the type **Integration**. Then search for **Ring Intercom Plus**, download it and restart Home Assistant.
-2. **Add the integration.** **Settings > Devices & services > Add integration > Ring Intercom Plus.** It finds the Ring integration and its intercoms by itself; without Ring the setup stops with a message.
+2. **Add the integration.** **Settings > Devices & services > Add integration > Ring Intercom Plus.** It finds the Ring integration and its intercoms by itself; without Ring, or without an intercom in the Ring account, the setup stops with a message.
 3. **Set a PIN** (recommended). **Configure > PIN for the door opener**, 4 to 8 digits. From then on the lock opens only with the right code, in dashboards, automations and voice assistants alike. Leave the field empty to remove it.
 4. **Pick a schedule** (optional). **Configure > Schedule for "Next ring opens"**, see [below](#next-ring-opens).
 
@@ -151,7 +151,7 @@ data:
 - **Ding does not react.** The event entities of the Ring integration (ding and intercom unlock) must be enabled. Renaming them is fine.
 - **Next ring opens fails with "user ID".** Ring did not return the user ID (see the log). Time windows of 2 minutes or more and the schedule keep working.
 - **"Unlock duration" is missing.** It exists only on analog systems, as in the Ring app.
-- **Entities unavailable.** The Ring integration is unloaded or Ring does not answer; once it is loaded again, Ring Intercom Plus reloads.
+- **Entities unavailable.** All of them: the Ring integration is unloaded; once it is loaded again, Ring Intercom Plus reloads. Only Ring-to-Open, unlock duration, intercom type and unlock mode: Ring does not answer when the settings are read (every 5 minutes). Rings, call active, last opened and the door opener keep working meanwhile.
 - **"Ring did not accept the command".** Ring rejected it or changed the API. Please open an issue with the log lines.
 - **Diagnostics:** **Settings > Devices & services > Ring Intercom Plus > three dots > Download diagnostics** gives the intercom settings and the state of Next ring opens, without PIN, names, IDs or users. Attach it to an issue.
 - **Debug log:**

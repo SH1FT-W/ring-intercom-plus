@@ -26,6 +26,8 @@ async def async_setup_entry(
 class ActiveCallSensor(RingPlusEntity, BinarySensorEntity):
     """Wird nach jedem Klingeln abgefragt (alle 10 s, bis das Gespräch endet, höchstens 3 Min)."""
 
+    _uses_settings = False
+
     def __init__(self, coordinator: IntercomCoordinator) -> None:
         super().__init__(coordinator, "active_call")
 
@@ -38,6 +40,7 @@ class ActiveCallSensor(RingPlusEntity, BinarySensorEntity):
 class DingSensor(RingPlusEntity, BinarySensorEntity):
     """Klingel: 20 s an nach jedem Klingeln (wie der Klingel-Sensor von ring-mqtt)."""
 
+    _uses_settings = False
     _attr_device_class = BinarySensorDeviceClass.OCCUPANCY
 
     def __init__(self, coordinator: IntercomCoordinator) -> None:

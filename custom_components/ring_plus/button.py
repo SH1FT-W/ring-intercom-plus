@@ -21,6 +21,7 @@ async def async_setup_entry(
 
 
 class RebootButton(RingPlusEntity, ButtonEntity):
+    _uses_settings = False
     _attr_device_class = ButtonDeviceClass.RESTART
     _attr_entity_category = EntityCategory.CONFIG
 

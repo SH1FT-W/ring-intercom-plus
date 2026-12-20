@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.2 – 20.12.2026
+
 - **Fix:** when Ring did not answer the regular settings check (every 5 minutes), all entities went unavailable until the next check, so a ring in that time did not show and the door opener could not be used. Now only the entities that show those settings (Ring-to-Open, unlock duration, intercom type, unlock mode) go unavailable; ding, call active, last opened, the door opener, restart and the time window keep working.
 - Setup stops with a clear message if the Ring account has no Ring Intercom, instead of adding Ring Intercom Plus without entities.
 - Options: short hints under the PIN and schedule fields, including where to create a schedule helper.

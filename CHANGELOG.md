@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.3 – 20.12.2026
+
 - **More languages:** Ring Intercom Plus now speaks French, Dutch, Spanish and Italian too (entities, setup, options, messages, repair and action).
 - **New intercom:** checked that a new intercom in the Ring account is added by itself. The Ring integration lists it only after a reload or a restart, and Ring Intercom Plus reloads together with it; the README said before that Ring Intercom Plus had to be reloaded by hand.
 - Tests: a second intercom after a reload of the Ring integration (also against the real Ring integration of Home Assistant, which keeps its device list until it reloads).

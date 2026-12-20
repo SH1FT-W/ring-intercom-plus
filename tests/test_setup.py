@@ -138,6 +138,30 @@ async def test_ring_reload_reloads_ring_plus(
     assert hass.states.get("switch.front_door_ring_to_open").state == "off"
 
 
+async def test_new_intercom_after_ring_reload(
+    hass: HomeAssistant, ring: FakeRing, ring_entry: MockConfigEntry, setup: MockConfigEntry
+) -> None:
+    """A new intercom shows up in the Ring integration only after it reloads; Ring Intercom Plus follows."""
+    second_mac = "aa:bb:cc:dd:ee:01"
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=ring_entry.entry_id, identifiers={("ring", second_mac)}, name="Back Door"
+    )
+    ring_entry.mock_state(hass, ConfigEntryState.NOT_LOADED)
+    await hass.async_block_till_done()
+    ring_entry.runtime_data = SimpleNamespace(
+        api=ring,
+        devices=SimpleNamespace(all_devices=[fake_intercom(), fake_intercom(654321, second_mac, "Back Door")]),
+        listen_coordinator=SimpleNamespace(alerts={}),
+    )
+    ring_entry.mock_state(hass, ConfigEntryState.LOADED)
+    await hass.async_block_till_done()
+    assert setup.state is ConfigEntryState.LOADED
+    assert len(setup.runtime_data.intercoms) == 2
+    lock = er.async_get(hass).async_get("lock.back_door_turoffner")
+    assert lock is not None and lock.unique_id == "654321-door" and lock.device_id == device.id
+    assert hass.states.get("lock.front_door_turoffner").state == "locked"  # the first intercom keeps its entities
+
+
 async def test_ring_removed(hass: HomeAssistant, ring_entry: MockConfigEntry, setup: MockConfigEntry) -> None:
     await hass.config_entries.async_remove(ring_entry.entry_id)
     await hass.async_block_till_done()

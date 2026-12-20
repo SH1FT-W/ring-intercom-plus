@@ -1,0 +1,166 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ring Intercom Plus",
+        "description": "Voegt extra functies voor de Ring Intercom toe. Gebruikt de aanmelding van de Ring-integratie, geen invoer nodig."
+      }
+    },
+    "abort": {
+      "ring_missing": "Stel eerst de Ring-integratie in.",
+      "no_intercom": "De Ring-integratie toont geen Ring Intercom in dit account. Ring Intercom Plus werkt alleen met een Ring Intercom (Audio of Video).",
+      "single_instance_allowed": "Ring Intercom Plus is al ingesteld."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "active_call": {
+        "name": "Gesprek actief"
+      },
+      "ding": {
+        "name": "Bel"
+      }
+    },
+    "button": {
+      "reboot": {
+        "name": "Herstarten"
+      }
+    },
+    "lock": {
+      "door": {
+        "name": "Deuropener"
+      }
+    },
+    "number": {
+      "unlock_duration": {
+        "name": "Openingsduur"
+      },
+      "auto_unlock_window": {
+        "name": "Volgende keer aanbellen opent: tijdvenster"
+      }
+    },
+    "sensor": {
+      "hw_revision": {
+        "name": "Hardwareversie"
+      },
+      "intercom_type": {
+        "name": "Type intercom"
+      },
+      "unlock_mode": {
+        "name": "Ontgrendelmodus"
+      },
+      "last_opened": {
+        "name": "Laatst geopend",
+        "state_attributes": {
+          "source": {
+            "name": "Bron",
+            "state": {
+              "home_assistant": "Deuropener van Home Assistant",
+              "auto_unlock": "Volgende keer aanbellen opent (Home Assistant)",
+              "ring_app": "Ring-app of andere Ring-client",
+              "ring_history": "Ring-geschiedenis",
+              "unknown": "Onbekend"
+            }
+          },
+          "user": {
+            "name": "Gebruiker"
+          }
+        }
+      }
+    },
+    "switch": {
+      "auto_unlock": {
+        "name": "Volgende keer aanbellen opent",
+        "state_attributes": {
+          "until": {
+            "name": "Tot"
+          },
+          "mode": {
+            "name": "Modus",
+            "state": {
+              "ring": "Intercom (60 s)",
+              "window": "Home Assistant (tijdvenster)",
+              "schedule": "Schema"
+            }
+          }
+        }
+      },
+      "ring_to_open": {
+        "name": "Ring-to-Open"
+      }
+    }
+  },
+  "exceptions": {
+    "command_failed": {
+      "message": "Ring heeft de opdracht niet geaccepteerd: {error}"
+    },
+    "wrong_code": {
+      "message": "Verkeerde pincode, de deur blijft dicht."
+    },
+    "settings_unreadable": {
+      "message": "Instellingen van de intercom niet leesbaar: {error}"
+    },
+    "window_out_of_range": {
+      "message": "Het tijdvenster moet tussen {min} en {max} minuten liggen."
+    },
+    "not_auto_unlock": {
+      "message": "De actie werkt alleen op de schakelaar \"Volgende keer aanbellen opent\"."
+    },
+    "no_user_id": {
+      "message": "Ring heeft de gebruikers-ID van het account niet teruggegeven, daarom is de eigen 1-minuutmodus van de intercom niet beschikbaar. Gebruik een tijdvenster van 2 minuten of meer."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opties",
+        "description": "Wat wil je wijzigen?",
+        "menu_options": {
+          "pin": "Pincode voor de deuropener",
+          "auto_unlock": "Schema voor \"Volgende keer aanbellen opent\""
+        }
+      },
+      "pin": {
+        "title": "Pincode deuropener",
+        "description": "Optionele pincode die lock.unlock als code moet meegeven voordat de deur opent (4 tot 8 cijfers). Laat leeg voor geen pincode: dan opent elke ontgrendelopdracht de deur, ook via spraakassistenten, dashboards en automatiseringen. Huidige instelling: {state}.",
+        "data": {
+          "unlock_code": "Pincode"
+        },
+        "data_description": {
+          "unlock_code": "4 tot 8 cijfers. Laat leeg om zonder pincode te openen."
+        }
+      },
+      "auto_unlock": {
+        "title": "Schema voor \"Volgende keer aanbellen opent\"",
+        "description": "Optionele schema-helper. Zolang deze aan staat, opent Home Assistant de deur bij elke keer aanbellen die via een pushmelding binnenkomt. \"Volgende keer aanbellen opent\" uitschakelen pauzeert de huidige periode. Laat leeg voor geen schema.",
+        "data": {
+          "auto_unlock_schedule": "Schema"
+        },
+        "data_description": {
+          "auto_unlock_schedule": "Maak er een aan onder Instellingen > Apparaten & diensten > Helpers > Helper aanmaken > Schema."
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Vul 4 tot 8 cijfers in."
+    }
+  },
+  "issues": {
+    "push_missing": {
+      "title": "Ring-pushmeldingen voor {name} komen niet aan",
+      "description": "Home Assistant wist van de laatste keren aanbellen bij **{name}** alleen via de regelmatige activiteitscontrole van de Ring-integratie, niet via de directe pushmeldingen. Ring Intercom Plus herkent ze toch, ongeveer een minuut later.\n\nOm weer direct meldingen te krijgen, laad je de officiële Ring-integratie opnieuw of configureer je deze opnieuw (Instellingen → Apparaten & diensten → Ring). Deze melding verdwijnt bij de volgende keer aanbellen die via een pushmelding binnenkomt."
+    }
+  },
+  "services": {
+    "next_ring_opens": {
+      "name": "Volgende keer aanbellen opent gedurende een tijdvenster",
+      "description": "Zet \"Volgende keer aanbellen opent\" aan voor de opgegeven tijd. De volgende keer aanbellen die binnen deze tijd via een pushmelding binnenkomt, opent de deur; daarna gaat de schakelaar uit. 1 minuut gebruikt de eigen 60-secondenmodus van de intercom.",
+      "fields": {
+        "duration": {
+          "name": "Duur",
+          "description": "1 minuut tot 8 uur. Standaard: het tijdvenster dat op het apparaat is ingesteld."
+        }
+      }
+    }
+  }
+}

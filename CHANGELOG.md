@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **More languages:** Ring Intercom Plus now speaks French, Dutch, Spanish and Italian too (entities, setup, options, messages, repair and action).
+- **New intercom:** checked that a new intercom in the Ring account is added by itself. The Ring integration lists it only after a reload or a restart, and Ring Intercom Plus reloads together with it; the README said before that Ring Intercom Plus had to be reloaded by hand.
+- Tests: a second intercom after a reload of the Ring integration (also against the real Ring integration of Home Assistant, which keeps its device list until it reloads).
+
 ## 26.12.2 – 20.12.2026
 
 - **Fix:** when Ring did not answer the regular settings check (every 5 minutes), all entities went unavailable until the next check, so a ring in that time did not show and the door opener could not be used. Now only the entities that show those settings (Ring-to-Open, unlock duration, intercom type, unlock mode) go unavailable; ding, call active, last opened, the door opener, restart and the time window keep working.

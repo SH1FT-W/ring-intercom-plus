@@ -58,7 +58,7 @@ The entities sit on the intercom's device of the Ring integration. Coming from r
 <a id="entities"></a>
 ## Entities
 
-IDs for an intercom named "Front Door". Names are in English and German.
+IDs for an intercom named "Front Door". Names are in English, German, French, Dutch, Spanish and Italian.
 
 | Entity | Shows |
 |:--|:--|
@@ -142,7 +142,7 @@ data:
 
 - Tested on a Ring Intercom (Audio). The video model uses the same commands but is untested.
 - If the Ring integration stops getting push messages (a known problem), a ring is still detected from its "Last activity" about a minute later, and a repair suggests reloading Ring after two such rings in a row. Such a ring never opens the door.
-- A new intercom in the Ring integration appears only after reloading Ring Intercom Plus.
+- A new intercom: the Ring integration lists it only after it is reloaded (or after a Home Assistant restart). Ring Intercom Plus reloads together with Ring and adds the new intercom by itself.
 
 <details>
 <summary>Troubleshooting</summary>

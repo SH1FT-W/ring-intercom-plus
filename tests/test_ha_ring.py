@@ -89,20 +89,21 @@ class FakeCloud:
     def __init__(self, ring: FakeRing) -> None:
         self.ring = ring
         self.history: list[dict[str, Any]] = []
+        self.intercoms: list[dict[str, Any]] = [INTERCOM]  # what /ring_devices returns
 
     async def query(self, url: str, method: str = "GET", json_body: Any = None) -> Any:
         path = url.removeprefix(API_URI)
         if path == "/clients_api/session":
             return {"profile": {"id": 1}}
         if path == "/clients_api/ring_devices":
-            return {"other": [INTERCOM]}
+            return {"other": self.intercoms}
         if path == "/clients_api/dings/active":
             return []
         if path == f"/groups/v1/locations/{LOCATION_ID}/groups":
             return {"device_groups": []}
-        if path == f"/clients_api/doorbots/{DEVICE_API_ID}/health":
+        if path.startswith("/clients_api/doorbots/") and path.endswith("/health"):
             return {"device_health": {}}
-        if path == f"/clients_api/doorbots/{DEVICE_API_ID}/history":
+        if path.startswith("/clients_api/doorbots/") and path.endswith("/history"):
             return self.history
         return (await self.ring.async_query(path, method=method, json=json_body)).json()
 
@@ -318,3 +319,27 @@ async def test_unlock_in_ring_history_reaches_last_opened(
     state = hass.states.get("sensor.front_door_zuletzt_geoffnet")
     assert dt_util.parse_datetime(state.state) == created
     assert state.attributes["source"] == "ring_history"
+
+
+async def test_new_intercom_appears_only_after_ring_reload(
+    hass: HomeAssistant, cloud: FakeCloud, ring_entry: MockConfigEntry, setup: MockConfigEntry
+) -> None:
+    """HA Ring keeps its device list until it reloads (its regular poll adds no device); Ring Intercom Plus
+    reloads with it and then takes over the new intercom. If HA Ring ever adds devices while running, the
+    first assert fails and Ring Intercom Plus has to add them too.
+    """
+    back_door = {**INTERCOM, "id": 654321, "description": "Back Door", "device_id": "aa:bb:cc:dd:ee:01"}
+    cloud.intercoms = [INTERCOM, back_door]
+    await ring_entry.runtime_data.devices_coordinator.async_refresh()  # the regular poll of HA Ring
+    await hass.async_block_till_done()
+    assert [device.id for device in ring_entry.runtime_data.devices.all_devices] == [DEVICE_API_ID]
+    assert len(setup.runtime_data.intercoms) == 1
+
+    assert await hass.config_entries.async_reload(ring_entry.entry_id)
+    await hass.async_block_till_done()
+    assert setup.state is ConfigEntryState.LOADED
+    assert len(setup.runtime_data.intercoms) == 2
+    lock = er.async_get(hass).async_get("lock.back_door_turoffner")
+    assert lock is not None and lock.platform == "ring_plus" and lock.unique_id == "654321-door"
+    device = dr.async_get(hass).async_get_device_by_identifier(("ring", "aa:bb:cc:dd:ee:01"), ring_entry.entry_id)
+    assert device is not None and lock.device_id == device.id

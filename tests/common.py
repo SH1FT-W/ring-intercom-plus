@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from types import SimpleNamespace
 from typing import Any
 
@@ -48,11 +49,12 @@ class FakeRing:
             if self.profile_error:
                 raise RuntimeError("Profil nicht lesbar")
             return FakeResponse({"profile": self.profile})
-        if url == f"/devices/v1/devices/{DEVICE_API_ID}/settings":
+        # Any device id answers the same (a second intercom shares the fake settings)
+        if re.fullmatch(r"/devices/v1/devices/\d+/settings", url):
             if method == "PATCH":
                 self.settings.update(json["intercom_settings"])
             return FakeResponse({"intercom_settings": copy.deepcopy(self.settings), "volume_settings": {}})
-        if url == f"/commands/v1/devices/{DEVICE_API_ID}/device_rpc":
+        if re.fullmatch(r"/commands/v1/devices/\d+/device_rpc", url):
             if self.rpc_error:
                 return FakeResponse({"error": self.rpc_error})
             rpc = json["request"]["method"]
@@ -64,7 +66,7 @@ class FakeRing:
             if rpc == "get_hw_revision":
                 result["hw_revision"] = "RS-2"
             return FakeResponse({"id": json["request"]["id"], "jsonrpc": "2.0", "result": result})
-        if url == f"/commands/v1/devices/{DEVICE_API_ID}":
+        if re.fullmatch(r"/commands/v1/devices/\d+", url):
             return FakeResponse({})
         raise AssertionError(f"unerwartete URL {method} {url}")
 
@@ -76,10 +78,8 @@ class FakeRing:
         ]
 
 
-def fake_intercom() -> SimpleNamespace:
-    return SimpleNamespace(
-        id=DEVICE_API_ID, device_api_id=DEVICE_API_ID, device_id=MAC, name="Front Door", kind="intercom_handset_audio"
-    )
+def fake_intercom(api_id: int = DEVICE_API_ID, mac: str = MAC, name: str = "Front Door") -> SimpleNamespace:
+    return SimpleNamespace(id=api_id, device_api_id=api_id, device_id=mac, name=name, kind="intercom_handset_audio")
 
 
 _alert_ids = iter(range(1, 1_000_000))

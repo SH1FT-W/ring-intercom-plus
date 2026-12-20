@@ -1,0 +1,166 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ring Intercom Plus",
+        "description": "Añade funciones adicionales para el Ring Intercom. Usa el inicio de sesión de la integración Ring, no hace falta introducir nada."
+      }
+    },
+    "abort": {
+      "ring_missing": "Configura primero la integración Ring.",
+      "no_intercom": "La integración Ring no muestra ningún Ring Intercom en esta cuenta. Ring Intercom Plus solo funciona con un Ring Intercom (Audio o Vídeo).",
+      "single_instance_allowed": "Ring Intercom Plus ya está configurado."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "active_call": {
+        "name": "Llamada activa"
+      },
+      "ding": {
+        "name": "Timbre"
+      }
+    },
+    "button": {
+      "reboot": {
+        "name": "Reiniciar"
+      }
+    },
+    "lock": {
+      "door": {
+        "name": "Abrepuertas"
+      }
+    },
+    "number": {
+      "unlock_duration": {
+        "name": "Duración de apertura"
+      },
+      "auto_unlock_window": {
+        "name": "El próximo timbre abre: intervalo"
+      }
+    },
+    "sensor": {
+      "hw_revision": {
+        "name": "Revisión de hardware"
+      },
+      "intercom_type": {
+        "name": "Tipo de interfono"
+      },
+      "unlock_mode": {
+        "name": "Modo de apertura"
+      },
+      "last_opened": {
+        "name": "Última apertura",
+        "state_attributes": {
+          "source": {
+            "name": "Origen",
+            "state": {
+              "home_assistant": "Abrepuertas de Home Assistant",
+              "auto_unlock": "El próximo timbre abre (Home Assistant)",
+              "ring_app": "App de Ring u otro cliente de Ring",
+              "ring_history": "Historial de Ring",
+              "unknown": "Desconocido"
+            }
+          },
+          "user": {
+            "name": "Usuario"
+          }
+        }
+      }
+    },
+    "switch": {
+      "auto_unlock": {
+        "name": "El próximo timbre abre",
+        "state_attributes": {
+          "until": {
+            "name": "Hasta"
+          },
+          "mode": {
+            "name": "Modo",
+            "state": {
+              "ring": "Interfono (60 s)",
+              "window": "Home Assistant (intervalo)",
+              "schedule": "Horario"
+            }
+          }
+        }
+      },
+      "ring_to_open": {
+        "name": "Ring-to-Open"
+      }
+    }
+  },
+  "exceptions": {
+    "command_failed": {
+      "message": "Ring no aceptó el comando: {error}"
+    },
+    "wrong_code": {
+      "message": "PIN incorrecto, la puerta sigue cerrada."
+    },
+    "settings_unreadable": {
+      "message": "No se pueden leer los ajustes del interfono: {error}"
+    },
+    "window_out_of_range": {
+      "message": "El intervalo debe estar entre {min} y {max} minutos."
+    },
+    "not_auto_unlock": {
+      "message": "La acción solo funciona con el interruptor «El próximo timbre abre»."
+    },
+    "no_user_id": {
+      "message": "Ring no devolvió el ID de usuario de la cuenta, así que el modo de 1 minuto propio del interfono no está disponible. Usa un intervalo de 2 minutos o más."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones",
+        "description": "¿Qué quieres cambiar?",
+        "menu_options": {
+          "pin": "PIN del abrepuertas",
+          "auto_unlock": "Horario para «El próximo timbre abre»"
+        }
+      },
+      "pin": {
+        "title": "PIN del abrepuertas",
+        "description": "PIN opcional que lock.unlock debe enviar como código antes de que se abra la puerta (de 4 a 8 dígitos). Déjalo vacío para no usar PIN: entonces cualquier orden de apertura abre la puerta, también desde asistentes de voz, paneles y automatizaciones. Ajuste actual: {state}.",
+        "data": {
+          "unlock_code": "PIN"
+        },
+        "data_description": {
+          "unlock_code": "De 4 a 8 dígitos. Déjalo vacío para abrir sin PIN."
+        }
+      },
+      "auto_unlock": {
+        "title": "Horario para «El próximo timbre abre»",
+        "description": "Ayudante de horario opcional. Mientras esté activo, Home Assistant abre la puerta con cada timbre que llega por notificación push. Desactivar «El próximo timbre abre» pausa el periodo actual. Déjalo vacío para no usar horario.",
+        "data": {
+          "auto_unlock_schedule": "Horario"
+        },
+        "data_description": {
+          "auto_unlock_schedule": "Créalo en Ajustes > Dispositivos y servicios > Ayudantes > Crear ayudante > Horario."
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Introduce de 4 a 8 dígitos."
+    }
+  },
+  "issues": {
+    "push_missing": {
+      "title": "No llegan las notificaciones push de Ring para {name}",
+      "description": "Home Assistant solo supo de los últimos timbres de **{name}** por la comprobación periódica de actividad de la integración Ring, no por sus notificaciones push instantáneas. Ring Intercom Plus los detecta igualmente, aproximadamente un minuto después.\n\nPara volver a recibir los timbres al instante, recarga o vuelve a configurar la integración oficial de Ring (Ajustes → Dispositivos y servicios → Ring). Este aviso desaparece con el próximo timbre que llegue por notificación push."
+    }
+  },
+  "services": {
+    "next_ring_opens": {
+      "name": "El próximo timbre abre durante un intervalo",
+      "description": "Activa «El próximo timbre abre» durante el tiempo indicado. El próximo timbre que llegue por notificación push en ese tiempo abre la puerta y después el interruptor se desactiva. 1 minuto usa el modo de 60 s propio del interfono.",
+      "fields": {
+        "duration": {
+          "name": "Duración",
+          "description": "De 1 minuto a 8 horas. Por defecto: el intervalo configurado en el dispositivo."
+        }
+      }
+    }
+  }
+}

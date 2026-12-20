@@ -1,0 +1,166 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ring Intercom Plus",
+        "description": "Aggiunge funzioni extra per il Ring Intercom. Usa l'accesso dell'integrazione Ring, non serve inserire nulla."
+      }
+    },
+    "abort": {
+      "ring_missing": "Configura prima l'integrazione Ring.",
+      "no_intercom": "L'integrazione Ring non mostra alcun Ring Intercom in questo account. Ring Intercom Plus funziona solo con un Ring Intercom (Audio o Video).",
+      "single_instance_allowed": "Ring Intercom Plus è già configurato."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "active_call": {
+        "name": "Chiamata attiva"
+      },
+      "ding": {
+        "name": "Squillo"
+      }
+    },
+    "button": {
+      "reboot": {
+        "name": "Riavvia"
+      }
+    },
+    "lock": {
+      "door": {
+        "name": "Apriporta"
+      }
+    },
+    "number": {
+      "unlock_duration": {
+        "name": "Durata di apertura"
+      },
+      "auto_unlock_window": {
+        "name": "Il prossimo squillo apre: intervallo"
+      }
+    },
+    "sensor": {
+      "hw_revision": {
+        "name": "Revisione hardware"
+      },
+      "intercom_type": {
+        "name": "Tipo di citofono"
+      },
+      "unlock_mode": {
+        "name": "Modalità di apertura"
+      },
+      "last_opened": {
+        "name": "Ultima apertura",
+        "state_attributes": {
+          "source": {
+            "name": "Origine",
+            "state": {
+              "home_assistant": "Apriporta di Home Assistant",
+              "auto_unlock": "Il prossimo squillo apre (Home Assistant)",
+              "ring_app": "App Ring o altro client Ring",
+              "ring_history": "Cronologia Ring",
+              "unknown": "Sconosciuta"
+            }
+          },
+          "user": {
+            "name": "Utente"
+          }
+        }
+      }
+    },
+    "switch": {
+      "auto_unlock": {
+        "name": "Il prossimo squillo apre",
+        "state_attributes": {
+          "until": {
+            "name": "Fino a"
+          },
+          "mode": {
+            "name": "Modalità",
+            "state": {
+              "ring": "Citofono (60 s)",
+              "window": "Home Assistant (intervallo)",
+              "schedule": "Programmazione"
+            }
+          }
+        }
+      },
+      "ring_to_open": {
+        "name": "Ring-to-Open"
+      }
+    }
+  },
+  "exceptions": {
+    "command_failed": {
+      "message": "Ring non ha accettato il comando: {error}"
+    },
+    "wrong_code": {
+      "message": "PIN errato, la porta resta chiusa."
+    },
+    "settings_unreadable": {
+      "message": "Impossibile leggere le impostazioni del citofono: {error}"
+    },
+    "window_out_of_range": {
+      "message": "L'intervallo deve essere compreso tra {min} e {max} minuti."
+    },
+    "not_auto_unlock": {
+      "message": "L'azione funziona solo sull'interruttore \"Il prossimo squillo apre\"."
+    },
+    "no_user_id": {
+      "message": "Ring non ha restituito l'ID utente dell'account, quindi la modalità di 1 minuto propria del citofono non è disponibile. Usa un intervallo di 2 minuti o più."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni",
+        "description": "Cosa vuoi modificare?",
+        "menu_options": {
+          "pin": "PIN per l'apriporta",
+          "auto_unlock": "Programmazione per \"Il prossimo squillo apre\""
+        }
+      },
+      "pin": {
+        "title": "PIN dell'apriporta",
+        "description": "PIN facoltativo che lock.unlock deve passare come codice prima che la porta si apra (da 4 a 8 cifre). Lascia vuoto per nessun PIN: in quel caso ogni comando di apertura apre la porta, anche da assistenti vocali, dashboard e automazioni. Impostazione attuale: {state}.",
+        "data": {
+          "unlock_code": "PIN"
+        },
+        "data_description": {
+          "unlock_code": "Da 4 a 8 cifre. Lascia vuoto per aprire senza PIN."
+        }
+      },
+      "auto_unlock": {
+        "title": "Programmazione per \"Il prossimo squillo apre\"",
+        "description": "Aiutante di programmazione facoltativo. Finché è attivo, Home Assistant apre la porta a ogni squillo che arriva tramite notifica push. Disattivare \"Il prossimo squillo apre\" mette in pausa il periodo in corso. Lascia vuoto per nessuna programmazione.",
+        "data": {
+          "auto_unlock_schedule": "Programmazione"
+        },
+        "data_description": {
+          "auto_unlock_schedule": "Puoi crearne una in Impostazioni > Dispositivi e servizi > Aiutanti > Crea aiutante > Programmazione."
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Inserisci da 4 a 8 cifre."
+    }
+  },
+  "issues": {
+    "push_missing": {
+      "title": "Le notifiche push di Ring per {name} non arrivano",
+      "description": "Home Assistant ha saputo degli ultimi squilli di **{name}** solo dal controllo periodico dell'attività dell'integrazione Ring, non dalle sue notifiche push immediate. Ring Intercom Plus li rileva comunque, circa un minuto dopo.\n\nPer ricevere di nuovo gli squilli subito, ricarica o riconfigura l'integrazione Ring ufficiale (Impostazioni → Dispositivi e servizi → Ring). Questo avviso scompare con il prossimo squillo che arriva tramite notifica push."
+    }
+  },
+  "services": {
+    "next_ring_opens": {
+      "name": "Il prossimo squillo apre per un intervallo",
+      "description": "Attiva \"Il prossimo squillo apre\" per il tempo indicato. Il prossimo squillo che arriva tramite notifica push in questo tempo apre la porta, poi l'interruttore si spegne. 1 minuto usa la modalità di 60 s propria del citofono.",
+      "fields": {
+        "duration": {
+          "name": "Durata",
+          "description": "Da 1 minuto a 8 ore. Predefinito: l'intervallo impostato sul dispositivo."
+        }
+      }
+    }
+  }
+}

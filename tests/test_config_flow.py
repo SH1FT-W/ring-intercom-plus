@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -22,6 +24,21 @@ async def test_create(hass: HomeAssistant, ring_entry: MockConfigEntry) -> None:
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Ring Intercom Plus"
+
+
+async def test_no_intercom(hass: HomeAssistant, ring_entry: MockConfigEntry) -> None:
+    """Ring is set up but has no intercom (e.g. only doorbells): stop with a message instead of an empty entry."""
+    ring_entry.runtime_data.devices.all_devices = [SimpleNamespace(kind="doorbell_v3", id=1, device_id="x", name="D")]
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "no_intercom"
+
+
+async def test_ring_structure_unknown_still_creates(hass: HomeAssistant, ring_entry: MockConfigEntry) -> None:
+    """Device list not readable (Ring changed its structure): no wrong "no intercom", setup reports it instead."""
+    del ring_entry.runtime_data.devices
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert result["type"] is FlowResultType.FORM
 
 
 async def _options_step(hass: HomeAssistant, entry: MockConfigEntry, step: str) -> dict:

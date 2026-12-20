@@ -5,14 +5,33 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 import voluptuous as vol
 
-from .const import CODE_FORMAT, CONF_AUTO_UNLOCK_SCHEDULE, CONF_UNLOCK_CODE, DOMAIN, RING_DOMAIN
+from .const import CODE_FORMAT, CONF_AUTO_UNLOCK_SCHEDULE, CONF_UNLOCK_CODE, DOMAIN, INTERCOM_KINDS, RING_DOMAIN
 
 _SECRET = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
+
+
+def _ring_has_no_intercom(entries: list[ConfigEntry]) -> bool:
+    """True only if a loaded Ring entry lists its devices and none is an intercom.
+
+    Unreadable structure or Ring not loaded yet: False, setup then retries and logs the reason.
+    """
+    readable = False
+    for entry in entries:
+        if entry.state is not ConfigEntryState.LOADED:
+            continue
+        try:
+            devices = list(entry.runtime_data.devices.all_devices)
+        except AttributeError:
+            continue
+        readable = True
+        if any(getattr(device, "kind", None) in INTERCOM_KINDS for device in devices):
+            return False
+    return readable
 
 
 class RingPlusOptionsFlow(OptionsFlow):
@@ -69,8 +88,11 @@ class RingPlusConfigFlow(ConfigFlow, domain=DOMAIN):
         return RingPlusOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        if not self.hass.config_entries.async_entries(RING_DOMAIN):
+        ring_entries = self.hass.config_entries.async_entries(RING_DOMAIN)
+        if not ring_entries:
             return self.async_abort(reason="ring_missing")
+        if _ring_has_no_intercom(ring_entries):
+            return self.async_abort(reason="no_intercom")
         if user_input is not None:
             return self.async_create_entry(title="Ring Intercom Plus", data={})
         return self.async_show_form(step_id="user")

@@ -8,6 +8,7 @@
     },
     "abort": {
       "ring_missing": "Set up the Ring integration first.",
+      "no_intercom": "The Ring integration shows no Ring Intercom in this account. Ring Intercom Plus works only with a Ring Intercom (Audio or Video).",
       "single_instance_allowed": "Ring Intercom Plus is already set up."
     }
   },
@@ -124,6 +125,9 @@
         "description": "Optional PIN that lock.unlock has to pass as code before the door opens (4 to 8 digits). Leave empty for no PIN: then every unlock call opens the door, including voice assistants, dashboards and automations. Current setting: {state}.",
         "data": {
           "unlock_code": "PIN"
+        },
+        "data_description": {
+          "unlock_code": "4 to 8 digits. Leave empty to open without a PIN."
         }
       },
       "auto_unlock": {
@@ -131,6 +135,9 @@
         "description": "Optional schedule helper. While it is on, Home Assistant opens the door on every ring that arrives by push. Switching \"Next ring opens\" off pauses the current period. Leave empty for no schedule.",
         "data": {
           "auto_unlock_schedule": "Schedule"
+        },
+        "data_description": {
+          "auto_unlock_schedule": "Create one under Settings > Devices & services > Helpers > Create helper > Schedule."
         }
       }
     },

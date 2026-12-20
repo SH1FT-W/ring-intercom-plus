@@ -8,6 +8,7 @@
     },
     "abort": {
       "ring_missing": "Bitte zuerst die Ring-Integration einrichten.",
+      "no_intercom": "Die Ring-Integration zeigt in diesem Konto keine Ring Intercom. Ring Intercom Plus funktioniert nur mit einer Ring Intercom (Audio oder Video).",
       "single_instance_allowed": "Ring Intercom Plus ist bereits eingerichtet."
     }
   },
@@ -124,6 +125,9 @@
         "description": "Optionale PIN, die lock.unlock als Code mitgeben muss, bevor die Tür öffnet (4 bis 8 Ziffern). Leer lassen für keine PIN: dann öffnet jeder Aufruf die Tür, auch Sprachassistent, Dashboard und Automationen. Aktuell: {state}.",
         "data": {
           "unlock_code": "PIN"
+        },
+        "data_description": {
+          "unlock_code": "4 bis 8 Ziffern. Leer lassen, um ohne PIN zu öffnen."
         }
       },
       "auto_unlock": {
@@ -131,6 +135,9 @@
         "description": "Optionaler Zeitplan-Helfer. Solange er an ist, öffnet Home Assistant die Tür bei jedem Klingeln, das per Push ankommt. „Nächstes Klingeln öffnet“ ausschalten pausiert den laufenden Zeitraum. Leer lassen für keinen Zeitplan.",
         "data": {
           "auto_unlock_schedule": "Zeitplan"
+        },
+        "data_description": {
+          "auto_unlock_schedule": "Anlegen unter Einstellungen > Geräte & Dienste > Helfer > Helfer erstellen > Zeitplan."
         }
       }
     },

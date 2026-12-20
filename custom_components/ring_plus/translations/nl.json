@@ -122,17 +122,19 @@
       },
       "pin": {
         "title": "Pincode deuropener",
-        "description": "Optionele pincode die lock.unlock als code moet meegeven voordat de deur opent (4 tot 8 cijfers). Laat leeg voor geen pincode: dan opent elke ontgrendelopdracht de deur, ook via spraakassistenten, dashboards en automatiseringen. Huidige instelling: {state}.",
+        "description": "Optionele pincode die lock.unlock als code moet meegeven voordat de deur opent (4 tot 8 cijfers). Zonder pincode opent elke ontgrendelopdracht de deur, ook via spraakassistenten, dashboards en automatiseringen. De pincode geldt niet voor \"Volgende keer aanbellen opent\" (tijdvenster of schema). Huidige instelling: {state}.",
         "data": {
-          "unlock_code": "Pincode"
+          "unlock_code": "Pincode",
+          "remove_pin": "Pincode verwijderen"
         },
         "data_description": {
-          "unlock_code": "4 tot 8 cijfers. Laat leeg om zonder pincode te openen."
+          "unlock_code": "4 tot 8 cijfers. Laat leeg om de huidige instelling te behouden.",
+          "remove_pin": "Aanvinken en opslaan om weer zonder pincode te openen."
         }
       },
       "auto_unlock": {
         "title": "Schema voor \"Volgende keer aanbellen opent\"",
-        "description": "Optionele schema-helper. Zolang deze aan staat, opent Home Assistant de deur bij elke keer aanbellen die via een pushmelding binnenkomt. \"Volgende keer aanbellen opent\" uitschakelen pauzeert de huidige periode. Laat leeg voor geen schema.",
+        "description": "Optionele schema-helper. Zolang deze aan staat, opent Home Assistant de deur bij elke keer aanbellen die via een pushmelding binnenkomt: wie aanbelt, opent de deur, de pincode geldt dan niet. \"Volgende keer aanbellen opent\" uitschakelen pauzeert de huidige periode. Laat leeg voor geen schema.",
         "data": {
           "auto_unlock_schedule": "Schema"
         },
@@ -154,7 +156,7 @@
   "services": {
     "next_ring_opens": {
       "name": "Volgende keer aanbellen opent gedurende een tijdvenster",
-      "description": "Zet \"Volgende keer aanbellen opent\" aan voor de opgegeven tijd. De volgende keer aanbellen die binnen deze tijd via een pushmelding binnenkomt, opent de deur; daarna gaat de schakelaar uit. 1 minuut gebruikt de eigen 60-secondenmodus van de intercom.",
+      "description": "Zet \"Volgende keer aanbellen opent\" aan voor de opgegeven tijd. De volgende keer aanbellen die binnen deze tijd via een pushmelding binnenkomt, opent de deur; daarna gaat de schakelaar uit. Wie aanbelt, opent de deur, de pincode geldt dan niet. 1 minuut gebruikt de eigen 60-secondenmodus van de intercom.",
       "fields": {
         "duration": {
           "name": "Duur",

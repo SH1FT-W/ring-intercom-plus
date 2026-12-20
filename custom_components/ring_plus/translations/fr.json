@@ -122,17 +122,19 @@
       },
       "pin": {
         "title": "Code PIN de l'ouvre-porte",
-        "description": "Code PIN facultatif que lock.unlock doit transmettre comme code avant que la porte s'ouvre (4 à 8 chiffres). Laissez vide pour ne pas utiliser de code PIN : chaque demande d'ouverture ouvre alors la porte, y compris par les assistants vocaux, les tableaux de bord et les automatisations. Réglage actuel : {state}.",
+        "description": "Code PIN facultatif que lock.unlock doit transmettre comme code avant que la porte s'ouvre (4 à 8 chiffres). Sans code PIN, chaque demande d'ouverture ouvre la porte, y compris par les assistants vocaux, les tableaux de bord et les automatisations. Le code PIN ne s'applique pas à « Prochaine sonnerie ouvre » (fenêtre de temps ou planification). Réglage actuel : {state}.",
         "data": {
-          "unlock_code": "Code PIN"
+          "unlock_code": "Code PIN",
+          "remove_pin": "Supprimer le code PIN"
         },
         "data_description": {
-          "unlock_code": "4 à 8 chiffres. Laissez vide pour ouvrir sans code PIN."
+          "unlock_code": "4 à 8 chiffres. Laissez vide pour garder le réglage actuel.",
+          "remove_pin": "Cochez et enregistrez pour ouvrir à nouveau sans code PIN."
         }
       },
       "auto_unlock": {
         "title": "Planification pour « Prochaine sonnerie ouvre »",
-        "description": "Entrée de planification facultative. Tant qu'elle est active, Home Assistant ouvre la porte à chaque sonnerie qui arrive par notification push. Désactiver « Prochaine sonnerie ouvre » met la période en cours en pause. Laissez vide pour ne pas utiliser de planification.",
+        "description": "Entrée de planification facultative. Tant qu'elle est active, Home Assistant ouvre la porte à chaque sonnerie qui arrive par notification push : toute personne qui sonne ouvre la porte, le code PIN ne s'applique pas. Désactiver « Prochaine sonnerie ouvre » met la période en cours en pause. Laissez vide pour ne pas utiliser de planification.",
         "data": {
           "auto_unlock_schedule": "Planification"
         },
@@ -154,7 +156,7 @@
   "services": {
     "next_ring_opens": {
       "name": "Prochaine sonnerie ouvre pendant une durée",
-      "description": "Active « Prochaine sonnerie ouvre » pendant la durée indiquée. La prochaine sonnerie qui arrive par notification push pendant ce temps ouvre la porte, puis l'interrupteur se désactive. 1 minute utilise le mode 60 s propre à l'interphone.",
+      "description": "Active « Prochaine sonnerie ouvre » pendant la durée indiquée. La prochaine sonnerie qui arrive par notification push pendant ce temps ouvre la porte, puis l'interrupteur se désactive. Toute personne qui sonne ouvre la porte, le code PIN ne s'applique pas. 1 minute utilise le mode 60 s propre à l'interphone.",
       "fields": {
         "duration": {
           "name": "Durée",

@@ -122,17 +122,19 @@
       },
       "pin": {
         "title": "PIN für den Türöffner",
-        "description": "Optionale PIN, die lock.unlock als Code mitgeben muss, bevor die Tür öffnet (4 bis 8 Ziffern). Leer lassen für keine PIN: dann öffnet jeder Aufruf die Tür, auch Sprachassistent, Dashboard und Automationen. Aktuell: {state}.",
+        "description": "Optionale PIN, die lock.unlock als Code mitgeben muss, bevor die Tür öffnet (4 bis 8 Ziffern). Ohne PIN öffnet jeder Aufruf die Tür, auch Sprachassistent, Dashboard und Automationen. Für „Nächstes Klingeln öffnet“ (Zeitfenster oder Zeitplan) gilt die PIN nicht. Aktuell: {state}.",
         "data": {
-          "unlock_code": "PIN"
+          "unlock_code": "PIN",
+          "remove_pin": "PIN entfernen"
         },
         "data_description": {
-          "unlock_code": "4 bis 8 Ziffern. Leer lassen, um ohne PIN zu öffnen."
+          "unlock_code": "4 bis 8 Ziffern. Leer lassen, um die aktuelle Einstellung zu behalten.",
+          "remove_pin": "Anhaken und speichern, um wieder ohne PIN zu öffnen."
         }
       },
       "auto_unlock": {
         "title": "Zeitplan für „Nächstes Klingeln öffnet“",
-        "description": "Optionaler Zeitplan-Helfer. Solange er an ist, öffnet Home Assistant die Tür bei jedem Klingeln, das per Push ankommt. „Nächstes Klingeln öffnet“ ausschalten pausiert den laufenden Zeitraum. Leer lassen für keinen Zeitplan.",
+        "description": "Optionaler Zeitplan-Helfer. Solange er an ist, öffnet Home Assistant die Tür bei jedem Klingeln, das per Push ankommt: Wer klingelt, öffnet, die PIN gilt dabei nicht. „Nächstes Klingeln öffnet“ ausschalten pausiert den laufenden Zeitraum. Leer lassen für keinen Zeitplan.",
         "data": {
           "auto_unlock_schedule": "Zeitplan"
         },
@@ -154,7 +156,7 @@
   "services": {
     "next_ring_opens": {
       "name": "Nächstes Klingeln öffnet für ein Zeitfenster",
-      "description": "Schaltet „Nächstes Klingeln öffnet“ für die angegebene Zeit ein. Das nächste Klingeln, das in dieser Zeit per Push ankommt, öffnet die Tür, danach geht der Schalter aus. 1 Minute nutzt den eigenen 60-s-Modus der Intercom.",
+      "description": "Schaltet „Nächstes Klingeln öffnet“ für die angegebene Zeit ein. Das nächste Klingeln, das in dieser Zeit per Push ankommt, öffnet die Tür, danach geht der Schalter aus. Wer klingelt, öffnet, die PIN gilt dabei nicht. 1 Minute nutzt den eigenen 60-s-Modus der Intercom.",
       "fields": {
         "duration": {
           "name": "Dauer",

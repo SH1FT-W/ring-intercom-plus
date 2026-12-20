@@ -11,6 +11,8 @@ RING_DOMAIN: Final = "ring"
 # Optionen: PIN fürs Aufschließen (leer = keine; dann öffnet jeder Aufruf von lock.unlock die Tür)
 CONF_UNLOCK_CODE: Final = "unlock_code"
 CODE_FORMAT: Final = r"^\d{4,8}$"
+# Options form only (not stored): an empty PIN field keeps the PIN, this checkbox removes it
+CONF_REMOVE_PIN: Final = "remove_pin"
 
 # Gerätearten der Ring Intercom (wie python-ring-doorbell INTERCOM_KINDS)
 INTERCOM_KINDS: Final = ("intercom_handset_audio", "intercom_handset_video")

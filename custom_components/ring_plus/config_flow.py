@@ -10,7 +10,15 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 import voluptuous as vol
 
-from .const import CODE_FORMAT, CONF_AUTO_UNLOCK_SCHEDULE, CONF_UNLOCK_CODE, DOMAIN, INTERCOM_KINDS, RING_DOMAIN
+from .const import (
+    CODE_FORMAT,
+    CONF_AUTO_UNLOCK_SCHEDULE,
+    CONF_REMOVE_PIN,
+    CONF_UNLOCK_CODE,
+    DOMAIN,
+    INTERCOM_KINDS,
+    RING_DOMAIN,
+)
 
 _SECRET = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))
 
@@ -63,18 +71,30 @@ class RingPlusOptionsFlow(OptionsFlow):
         )
 
     async def async_step_pin(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Set or remove the PIN (empty = no PIN)."""
+        """Set, keep or remove the PIN.
+
+        The password field never shows the current PIN, so an empty field keeps it; removing it takes the
+        "Remove PIN" checkbox. A new PIN typed in wins over the checkbox (the safer reading).
+        """
         errors: dict[str, str] = {}
+        current = str(self.config_entry.options.get(CONF_UNLOCK_CODE) or "")
         if user_input is not None:
             code = str(user_input.get(CONF_UNLOCK_CODE) or "").strip()
             if code and not re.match(CODE_FORMAT, code):
                 errors[CONF_UNLOCK_CODE] = "invalid_code"
-            else:
+            elif code:
                 return self._save(CONF_UNLOCK_CODE, code)
+            elif user_input.get(CONF_REMOVE_PIN):
+                return self._save(CONF_UNLOCK_CODE, "")
+            else:
+                return self._save(CONF_UNLOCK_CODE, current)
+        schema: dict[Any, Any] = {vol.Optional(CONF_UNLOCK_CODE): _SECRET}
+        if current:
+            schema[vol.Optional(CONF_REMOVE_PIN, default=False)] = selector.BooleanSelector()
         return self.async_show_form(
             step_id="pin",
-            data_schema=vol.Schema({vol.Optional(CONF_UNLOCK_CODE): _SECRET}),
-            description_placeholders={"state": "PIN" if self.config_entry.options.get(CONF_UNLOCK_CODE) else "-"},
+            data_schema=vol.Schema(schema),
+            description_placeholders={"state": "PIN" if current else "-"},
             errors=errors,
         )
 

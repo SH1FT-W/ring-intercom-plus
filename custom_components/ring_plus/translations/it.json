@@ -122,17 +122,19 @@
       },
       "pin": {
         "title": "PIN dell'apriporta",
-        "description": "PIN facoltativo che lock.unlock deve passare come codice prima che la porta si apra (da 4 a 8 cifre). Lascia vuoto per nessun PIN: in quel caso ogni comando di apertura apre la porta, anche da assistenti vocali, dashboard e automazioni. Impostazione attuale: {state}.",
+        "description": "PIN facoltativo che lock.unlock deve passare come codice prima che la porta si apra (da 4 a 8 cifre). Senza PIN ogni comando di apertura apre la porta, anche da assistenti vocali, dashboard e automazioni. Il PIN non vale per \"Il prossimo squillo apre\" (finestra temporale o programmazione). Impostazione attuale: {state}.",
         "data": {
-          "unlock_code": "PIN"
+          "unlock_code": "PIN",
+          "remove_pin": "Rimuovi PIN"
         },
         "data_description": {
-          "unlock_code": "Da 4 a 8 cifre. Lascia vuoto per aprire senza PIN."
+          "unlock_code": "Da 4 a 8 cifre. Lascia vuoto per mantenere l'impostazione attuale.",
+          "remove_pin": "Seleziona e salva per aprire di nuovo senza PIN."
         }
       },
       "auto_unlock": {
         "title": "Programmazione per \"Il prossimo squillo apre\"",
-        "description": "Aiutante di programmazione facoltativo. Finché è attivo, Home Assistant apre la porta a ogni squillo che arriva tramite notifica push. Disattivare \"Il prossimo squillo apre\" mette in pausa il periodo in corso. Lascia vuoto per nessuna programmazione.",
+        "description": "Aiutante di programmazione facoltativo. Finché è attivo, Home Assistant apre la porta a ogni squillo che arriva tramite notifica push: chiunque suoni apre la porta, il PIN non vale. Disattivare \"Il prossimo squillo apre\" mette in pausa il periodo in corso. Lascia vuoto per nessuna programmazione.",
         "data": {
           "auto_unlock_schedule": "Programmazione"
         },
@@ -154,7 +156,7 @@
   "services": {
     "next_ring_opens": {
       "name": "Il prossimo squillo apre per un intervallo",
-      "description": "Attiva \"Il prossimo squillo apre\" per il tempo indicato. Il prossimo squillo che arriva tramite notifica push in questo tempo apre la porta, poi l'interruttore si spegne. 1 minuto usa la modalità di 60 s propria del citofono.",
+      "description": "Attiva \"Il prossimo squillo apre\" per il tempo indicato. Il prossimo squillo che arriva tramite notifica push in questo tempo apre la porta, poi l'interruttore si spegne. Chiunque suoni apre la porta, il PIN non vale. 1 minuto usa la modalità di 60 s propria del citofono.",
       "fields": {
         "duration": {
           "name": "Durata",

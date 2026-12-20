@@ -33,7 +33,7 @@ Everything goes through the Ring cloud, using the requests the Ring app sends. R
 | Next ring opens (experimental) | | ✓ |
 | Ring-to-Open, unlock duration, restart | | ✓ |
 
-**New in 26.11:** Next ring opens with a time window of up to 8 hours or a schedule, and a Last opened sensor (26.11.2). Every change is in the [changelog](CHANGELOG.md).
+**New in 26.12:** French, Dutch, Spanish and Italian, a diagnostics download, and rings and the door opener keep working when Ring does not answer the settings check. Every change is in the [changelog](CHANGELOG.md).
 
 <a id="get-started"></a><a id="install"></a><a id="set-up"></a>
 ## Get started
@@ -42,7 +42,7 @@ The **official Ring integration** must be set up and show the intercom as a devi
 
 1. **Install it.** Ring Intercom Plus is a custom repository. Under **Settings > Marketplace** (called HACS before Home Assistant 2026.11), open the three dots menu, choose **Custom repositories** and add `https://github.com/SH1FT-W/ring-intercom-plus` with the type **Integration**. Then search for **Ring Intercom Plus**, download it and restart Home Assistant.
 2. **Add the integration.** **Settings > Devices & services > Add integration > Ring Intercom Plus.** It finds the Ring integration and its intercoms by itself; without Ring, or without an intercom in the Ring account, the setup stops with a message.
-3. **Set a PIN** (recommended). **Configure > PIN for the door opener**, 4 to 8 digits. From then on the lock opens only with the right code, in dashboards, automations and voice assistants alike. Leave the field empty to remove it.
+3. **Set a PIN** (recommended). **Configure > PIN for the door opener**, 4 to 8 digits. From then on the lock opens only with the right code, in dashboards, automations and voice assistants alike. An empty field keeps the current setting; to remove the PIN, tick **Remove PIN**. The PIN protects only the door opener: with [Next ring opens](#next-ring-opens) (time window or schedule), anyone who rings opens the door.
 4. **Pick a schedule** (optional). **Configure > Schedule for "Next ring opens"**, see [below](#next-ring-opens).
 
 The entities sit on the intercom's device of the Ring integration. Coming from ring-mqtt, you can rename them to your old entity IDs; automations and dashboards then keep working.

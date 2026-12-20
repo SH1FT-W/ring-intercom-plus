@@ -122,17 +122,19 @@
       },
       "pin": {
         "title": "Door opener PIN",
-        "description": "Optional PIN that lock.unlock has to pass as code before the door opens (4 to 8 digits). Leave empty for no PIN: then every unlock call opens the door, including voice assistants, dashboards and automations. Current setting: {state}.",
+        "description": "Optional PIN that lock.unlock has to pass as code before the door opens (4 to 8 digits). Without a PIN, every unlock call opens the door, including voice assistants, dashboards and automations. The PIN does not apply to \"Next ring opens\" (time window or schedule). Current setting: {state}.",
         "data": {
-          "unlock_code": "PIN"
+          "unlock_code": "PIN",
+          "remove_pin": "Remove PIN"
         },
         "data_description": {
-          "unlock_code": "4 to 8 digits. Leave empty to open without a PIN."
+          "unlock_code": "4 to 8 digits. Leave empty to keep the current setting.",
+          "remove_pin": "Tick and save to open without a PIN again."
         }
       },
       "auto_unlock": {
         "title": "Schedule for \"Next ring opens\"",
-        "description": "Optional schedule helper. While it is on, Home Assistant opens the door on every ring that arrives by push. Switching \"Next ring opens\" off pauses the current period. Leave empty for no schedule.",
+        "description": "Optional schedule helper. While it is on, Home Assistant opens the door on every ring that arrives by push: anyone who rings opens it, the PIN does not apply. Switching \"Next ring opens\" off pauses the current period. Leave empty for no schedule.",
         "data": {
           "auto_unlock_schedule": "Schedule"
         },
@@ -154,7 +156,7 @@
   "services": {
     "next_ring_opens": {
       "name": "Next ring opens for a time window",
-      "description": "Switches \"Next ring opens\" on for the given time. The next ring that arrives by push within this time opens the door, then the switch turns off. 1 minute uses the intercom's own 60 s mode.",
+      "description": "Switches \"Next ring opens\" on for the given time. The next ring that arrives by push within this time opens the door, then the switch turns off. Anyone who rings opens it, the PIN does not apply. 1 minute uses the intercom's own 60 s mode.",
       "fields": {
         "duration": {
           "name": "Duration",

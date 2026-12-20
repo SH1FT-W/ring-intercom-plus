@@ -60,13 +60,46 @@ async def test_options_pin(hass: HomeAssistant, setup: MockConfigEntry) -> None:
     assert setup.options == {"unlock_code": "1234"}
     assert hass.states.get(lock).attributes["code_format"] == r"^\d{4,8}$"  # Eintrag wurde neu geladen
 
-    # empty = PIN removed
+    # Removing the PIN takes the explicit checkbox
     result = await _options_step(hass, setup, "pin")
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"remove_pin": True})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert setup.options == {}
     assert "code_format" not in hass.states.get(lock).attributes
+
+
+async def test_options_pin_empty_keeps_pin(hass: HomeAssistant, setup: MockConfigEntry) -> None:
+    """Opening the PIN step and submitting it without input must not silently remove the PIN.
+
+    The password field never shows the current PIN, so an empty field looks the same with and without one.
+    """
+    lock = "lock.front_door_turoffner"
+    result = await _options_step(hass, setup, "pin")
+    assert "remove_pin" not in result["data_schema"].schema  # nothing to remove yet
+    await hass.config_entries.options.async_configure(result["flow_id"], {"unlock_code": "1234"})
+    await hass.async_block_till_done()
+
+    result = await _options_step(hass, setup, "pin")
+    assert "remove_pin" in result["data_schema"].schema
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert setup.options == {"unlock_code": "1234"}
+    assert hass.states.get(lock).attributes["code_format"] == r"^\d{4,8}$"
+
+    # A new PIN replaces the old one; without a PIN set, an empty field stays "no PIN"
+    result = await _options_step(hass, setup, "pin")
+    await hass.config_entries.options.async_configure(result["flow_id"], {"unlock_code": "98765"})
+    await hass.async_block_till_done()
+    assert setup.options == {"unlock_code": "98765"}
+    result = await _options_step(hass, setup, "pin")
+    await hass.config_entries.options.async_configure(result["flow_id"], {"remove_pin": True, "unlock_code": ""})
+    await hass.async_block_till_done()
+    result = await _options_step(hass, setup, "pin")
+    await hass.config_entries.options.async_configure(result["flow_id"], {})
+    await hass.async_block_till_done()
+    assert setup.options == {}
 
 
 async def test_options_schedule_keeps_pin(hass: HomeAssistant, setup: MockConfigEntry) -> None:

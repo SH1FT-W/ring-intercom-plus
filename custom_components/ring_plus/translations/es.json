@@ -122,17 +122,19 @@
       },
       "pin": {
         "title": "PIN del abrepuertas",
-        "description": "PIN opcional que lock.unlock debe enviar como código antes de que se abra la puerta (de 4 a 8 dígitos). Déjalo vacío para no usar PIN: entonces cualquier orden de apertura abre la puerta, también desde asistentes de voz, paneles y automatizaciones. Ajuste actual: {state}.",
+        "description": "PIN opcional que lock.unlock debe enviar como código antes de que se abra la puerta (de 4 a 8 dígitos). Sin PIN, cualquier orden de apertura abre la puerta, también desde asistentes de voz, paneles y automatizaciones. El PIN no se aplica a «El próximo timbre abre» (ventana de tiempo u horario). Ajuste actual: {state}.",
         "data": {
-          "unlock_code": "PIN"
+          "unlock_code": "PIN",
+          "remove_pin": "Quitar PIN"
         },
         "data_description": {
-          "unlock_code": "De 4 a 8 dígitos. Déjalo vacío para abrir sin PIN."
+          "unlock_code": "De 4 a 8 dígitos. Déjalo vacío para mantener el ajuste actual.",
+          "remove_pin": "Márcalo y guarda para volver a abrir sin PIN."
         }
       },
       "auto_unlock": {
         "title": "Horario para «El próximo timbre abre»",
-        "description": "Ayudante de horario opcional. Mientras esté activo, Home Assistant abre la puerta con cada timbre que llega por notificación push. Desactivar «El próximo timbre abre» pausa el periodo actual. Déjalo vacío para no usar horario.",
+        "description": "Ayudante de horario opcional. Mientras esté activo, Home Assistant abre la puerta con cada timbre que llega por notificación push: cualquiera que llame abre la puerta, el PIN no se aplica. Desactivar «El próximo timbre abre» pausa el periodo actual. Déjalo vacío para no usar horario.",
         "data": {
           "auto_unlock_schedule": "Horario"
         },
@@ -154,7 +156,7 @@
   "services": {
     "next_ring_opens": {
       "name": "El próximo timbre abre durante un intervalo",
-      "description": "Activa «El próximo timbre abre» durante el tiempo indicado. El próximo timbre que llegue por notificación push en ese tiempo abre la puerta y después el interruptor se desactiva. 1 minuto usa el modo de 60 s propio del interfono.",
+      "description": "Activa «El próximo timbre abre» durante el tiempo indicado. El próximo timbre que llegue por notificación push en ese tiempo abre la puerta y después el interruptor se desactiva. Cualquiera que llame abre la puerta, el PIN no se aplica. 1 minuto usa el modo de 60 s propio del interfono.",
       "fields": {
         "duration": {
           "name": "Duración",

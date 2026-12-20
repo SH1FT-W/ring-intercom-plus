@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **PIN no longer lost by accident:** opening Configure > PIN for the door opener and saving without typing anything used to remove the PIN, because the password field never shows the current one. An empty field now keeps the current setting; removing the PIN takes the new checkbox "Remove PIN" (shown only while a PIN is set).
+- Clearer texts: the PIN protects only the door opener. The options, the action "Next ring opens for a time window", the README and the website now say that with a time window or a schedule anyone who rings opens the door, without the PIN.
+- README and website: "New in 26.12" instead of 26.11; the website's fallback version line is current again.
+- Tests: saving the PIN step without input keeps the PIN, "Remove PIN" removes it.
+
 ## 26.12.3 – 20.12.2026
 
 - **More languages:** Ring Intercom Plus now speaks French, Dutch, Spanish and Italian too (entities, setup, options, messages, repair and action).

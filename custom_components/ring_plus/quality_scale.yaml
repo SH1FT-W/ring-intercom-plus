@@ -108,9 +108,7 @@ rules:
   reconfiguration-flow:
     status: exempt
     comment: Nichts zu konfigurieren außer der PIN (Optionen).
-  repair-issues:
-    status: exempt
-    comment: Kein Zustand, den der Nutzer selbst beheben müsste; fehlt Ring, bleibt der Eintrag in „wird erneut versucht“.
+  repair-issues: done
   stale-devices:
     status: exempt
     comment: Geräte gehören der Ring-Integration; verschwindet eine Intercom dort, verschwinden ihre Entitäten mit dem Gerät.

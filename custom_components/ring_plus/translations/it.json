@@ -157,6 +157,17 @@
     }
   },
   "issues": {
+    "new_intercom": {
+      "title": "Nuovo citofono {name}: Ring va ricaricata",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Configura {name}",
+            "description": "**{name}** è nuovo nel tuo account Ring. L'integrazione Ring configura un nuovo citofono solo quando viene ricaricata; Ring Intercom Plus aggiunge le sue funzioni subito dopo.\n\nConfermando, l'integrazione Ring viene ricaricata. I suoi dispositivi non sono disponibili per qualche secondo."
+          }
+        }
+      }
+    },
     "push_missing": {
       "title": "Le notifiche push di Ring per {name} non arrivano",
       "description": "Home Assistant ha saputo degli ultimi squilli di **{name}** solo dal controllo periodico dell'attività dell'integrazione Ring, non dalle sue notifiche push immediate. Ring Intercom Plus li rileva comunque, circa un minuto dopo.\n\nPer ricevere di nuovo gli squilli subito, ricarica o riconfigura l'integrazione Ring ufficiale (Impostazioni → Dispositivi e servizi → Ring). Questo avviso scompare con il prossimo squillo che arriva tramite notifica push."

@@ -66,3 +66,4 @@ FALLBACK_MAX_AGE: Final = timedelta(minutes=3)  # ältere Einträge (z. B. nach 
 PUSH_MATCH_WINDOW: Final = timedelta(minutes=2)  # Push und Abfrage innerhalb dieses Fensters = dasselbe Klingeln
 PUSH_MISSING_AFTER: Final = 2  # so oft hintereinander nur über den Ersatzweg → Reparatur-Hinweis
 ISSUE_PUSH_MISSING: Final = "push_missing"
+ISSUE_NEW_INTERCOM: Final = "new_intercom"

@@ -157,6 +157,17 @@
     }
   },
   "issues": {
+    "new_intercom": {
+      "title": "Nieuwe intercom {name}: Ring moet opnieuw laden",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{name} instellen",
+            "description": "**{name}** is nieuw in je Ring-account. De Ring-integratie stelt een nieuwe intercom pas in als ze opnieuw laadt; Ring Intercom Plus voegt zijn functies direct daarna toe.\n\nBevestigen laadt de Ring-integratie opnieuw. De apparaten zijn dan een paar seconden niet beschikbaar."
+          }
+        }
+      }
+    },
     "push_missing": {
       "title": "Ring-pushmeldingen voor {name} komen niet aan",
       "description": "Home Assistant wist van de laatste keren aanbellen bij **{name}** alleen via de regelmatige activiteitscontrole van de Ring-integratie, niet via de directe pushmeldingen. Ring Intercom Plus herkent ze toch, ongeveer een minuut later.\n\nOm weer direct meldingen te krijgen, laad je de officiële Ring-integratie opnieuw of configureer je deze opnieuw (Instellingen → Apparaten & diensten → Ring). Deze melding verdwijnt bij de volgende keer aanbellen die via een pushmelding binnenkomt."

@@ -157,6 +157,17 @@
     }
   },
   "issues": {
+    "new_intercom": {
+      "title": "New intercom {name}: Ring needs a reload",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Set up {name}",
+            "description": "**{name}** is new in your Ring account. The Ring integration sets up a new intercom only when it reloads, and Ring Intercom Plus adds its functions right after.\n\nSubmit reloads the Ring integration. Its devices are unavailable for a few seconds."
+          }
+        }
+      }
+    },
     "push_missing": {
       "title": "Ring push messages for {name} are not arriving",
       "description": "Home Assistant learned about the last rings of **{name}** only from the Ring integration's regular activity check, not from its instant push messages. Ring Intercom Plus still detects them, about a minute later.\n\nTo get instant rings back, reload or reconfigure the official Ring integration (Settings → Devices & services → Ring). This message disappears with the next ring that arrives by push."

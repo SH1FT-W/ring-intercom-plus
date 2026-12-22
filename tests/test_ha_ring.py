@@ -20,7 +20,7 @@ from unittest.mock import patch
 from homeassistant.components.ring.config_flow import RingConfigFlow
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 import pytest
@@ -29,7 +29,7 @@ from ring_doorbell import Auth, Ring, RingEvent
 from ring_doorbell.const import API_URI
 
 from common import DEVICE_API_ID, MAC, FakeRing
-from custom_components.ring_plus.const import INTERCOM_KINDS
+from custom_components.ring_plus.const import DOMAIN, INTERCOM_KINDS
 
 LOCATION_ID = "location-1"
 INTERCOM: dict[str, Any] = {
@@ -334,6 +334,9 @@ async def test_new_intercom_waits_for_ring_reload(
     cloud.intercoms = [INTERCOM, back_door]
     await ring_entry.runtime_data.devices_coordinator.async_refresh()  # the regular poll of HA Ring
     await hass.async_block_till_done()
+    await setup.runtime_data.intercoms[0].async_refresh()  # our own poll looks at Ring's list
+    listed = {device.id for device in ring_entry.runtime_data.devices.all_devices}
+    assert (ir.async_get(hass).async_get_issue(DOMAIN, "new_intercom_654321") is not None) is (654321 in listed)
     hass.config_entries.async_update_entry(setup, options={"unlock_code": "1234"})
     await hass.async_block_till_done()
     assert setup.state is ConfigEntryState.LOADED
@@ -349,3 +352,4 @@ async def test_new_intercom_waits_for_ring_reload(
     assert lock is not None and lock.platform == "ring_plus" and lock.unique_id == "654321-door"
     device = dr.async_get(hass).async_get_device_by_identifier(("ring", "aa:bb:cc:dd:ee:01"), ring_entry.entry_id)
     assert device is not None and lock.device_id == device.id
+    assert ir.async_get(hass).async_get_issue(DOMAIN, "new_intercom_654321") is None

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **New intercom under Repairs:** when you add another Ring Intercom to your account, Home Assistant's Ring integration sets it up only after a reload. This was only a line in the log; now a repair names the intercom, and confirming it reloads Ring and adds the intercom with all its functions. The repair goes away by itself if you reload Ring yourself. (Needs Home Assistant 2026.12.3 or newer, older versions learn about a new intercom only when Ring reloads.)
+
 ## 26.12.5 – 22.12.2026
 
 - **Fix for Home Assistant 2026.12.3:** its Ring integration now lists a new intercom before it has set it up. If Ring Intercom Plus reloaded in that time (for example after setting a PIN), the new intercom got entities without a device that never showed a ring. It is now added when the Ring integration reloads; if it is the only intercom, the setup says to reload the Ring integration.

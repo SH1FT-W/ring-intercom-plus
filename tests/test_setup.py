@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from conftest import DING_ENTITY
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
+from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
 from common import DEVICE_API_ID, MAC, FakeRing, fake_intercom
 from custom_components.ring_plus.const import DOMAIN
@@ -178,6 +181,64 @@ async def test_new_intercom_before_ring_reload_is_left_out(
         for entry in er.async_entries_for_config_entry(er.async_get(hass), setup.entry_id)
         if entry.unique_id.startswith("654321-")
     ]
+
+
+def _new_intercom_issues(hass: HomeAssistant) -> dict[str, dict[str, str] | None]:
+    issues = ir.async_get(hass).issues.values()
+    return {i.issue_id: i.translation_placeholders for i in issues if i.translation_key == "new_intercom" and i.active}
+
+
+async def test_new_intercom_repair_reloads_ring(
+    hass: HomeAssistant, hass_client: ClientSessionGenerator, ring_entry: MockConfigEntry, setup: MockConfigEntry
+) -> None:
+    """Noticed while running with the next settings poll; confirming the repair reloads Ring."""
+    assert _new_intercom_issues(hass) == {}
+    ring_entry.runtime_data.devices.all_devices.append(fake_intercom(654321, "aa:bb:cc:dd:ee:01", "Back Door"))
+    await setup.runtime_data.intercoms[0].async_refresh()
+    assert _new_intercom_issues(hass) == {"new_intercom_654321": {"name": "Back Door"}}
+
+    # Through the HTTP API of the repairs dashboard, its internals differ between HA versions
+    assert await async_setup_component(hass, "repairs", {})
+    client = await hass_client()
+    issue = {"handler": DOMAIN, "issue_id": "new_intercom_654321"}
+    form = await (await client.post("/api/repairs/issues/fix", json=issue)).json()
+    assert (form["step_id"], form["description_placeholders"]) == ("confirm", {"name": "Back Door"})
+    with patch.object(hass.config_entries, "async_schedule_reload") as reload:
+        result = await (await client.post(f"/api/repairs/issues/fix/{form['flow_id']}", json={})).json()
+    assert result["type"] == "create_entry"
+    reload.assert_called_once_with(ring_entry.entry_id)
+    assert _new_intercom_issues(hass) == {}
+
+
+async def test_new_intercom_repair_goes_away(
+    hass: HomeAssistant, ring_entry: MockConfigEntry, setup: MockConfigEntry
+) -> None:
+    """Set up by Ring, taken out of the account again, or Ring Intercom Plus removed: no repair left over."""
+    listed = ring_entry.runtime_data.devices.all_devices
+    coordinator = setup.runtime_data.intercoms[0]
+    listed.append(fake_intercom(654321, "aa:bb:cc:dd:ee:01", "Back Door"))
+    await coordinator.async_refresh()
+    ring_entry.mock_state(hass, ConfigEntryState.SETUP_IN_PROGRESS)
+    await coordinator.async_refresh()
+    assert len(_new_intercom_issues(hass)) == 1  # Ring is loading: no news
+    ring_entry.mock_state(hass, ConfigEntryState.LOADED)
+    await hass.async_block_till_done()
+    coordinator = setup.runtime_data.intercoms[0]
+    assert len(_new_intercom_issues(hass)) == 1  # reloaded, but Ring still has not set it up
+    gone = listed.pop()
+    await coordinator.async_refresh()
+    assert _new_intercom_issues(hass) == {}
+
+    listed.append(gone)
+    await coordinator.async_refresh()
+    assert len(_new_intercom_issues(hass)) == 1
+    devices = ring_entry.runtime_data.devices
+    ring_entry.runtime_data.devices = None  # structure changed: the next setup reports it
+    await coordinator.async_refresh()
+    ring_entry.runtime_data.devices = devices
+    assert len(_new_intercom_issues(hass)) == 1
+    await hass.config_entries.async_remove(setup.entry_id)
+    assert _new_intercom_issues(hass) == {}
 
 
 async def test_only_intercom_before_ring_reload_retries(hass: HomeAssistant, ring_entry: MockConfigEntry) -> None:

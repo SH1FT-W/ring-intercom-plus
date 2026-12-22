@@ -157,6 +157,17 @@
     }
   },
   "issues": {
+    "new_intercom": {
+      "title": "Nouvel interphone {name} : Ring doit être rechargé",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Configurer {name}",
+            "description": "**{name}** est nouveau dans votre compte Ring. L'intégration Ring ne configure un nouvel interphone que lorsqu'elle est rechargée, et Ring Intercom Plus ajoute ses fonctions juste après.\n\nValider recharge l'intégration Ring. Ses appareils sont indisponibles pendant quelques secondes."
+          }
+        }
+      }
+    },
     "push_missing": {
       "title": "Les notifications push Ring pour {name} n'arrivent pas",
       "description": "Home Assistant n'a appris les dernières sonneries de **{name}** que par la vérification régulière de l'activité de l'intégration Ring, et non par ses notifications push instantanées. Ring Intercom Plus les détecte quand même, environ une minute plus tard.\n\nPour retrouver des sonneries instantanées, rechargez ou reconfigurez l'intégration Ring officielle (Paramètres → Appareils et services → Ring). Ce message disparaît à la prochaine sonnerie qui arrive par notification push."

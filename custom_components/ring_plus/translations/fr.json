@@ -108,6 +108,15 @@
     },
     "no_user_id": {
       "message": "Ring n'a pas renvoyé l'identifiant utilisateur du compte, le mode 1 minute propre à l'interphone n'est donc pas disponible. Utilisez une durée de 2 minutes ou plus."
+    },
+    "ring_not_loaded": {
+      "message": "L'intégration Ring n'est pas encore chargée."
+    },
+    "ring_structure_changed": {
+      "message": "L'intégration Ring a une structure inconnue, probablement après une mise à jour de Home Assistant : {error}"
+    },
+    "intercom_not_ready": {
+      "message": "{name} est nouveau dans le compte Ring. Rechargez l'intégration Ring (Paramètres > Appareils et services > Ring) pour qu'elle configure l'interphone."
     }
   },
   "options": {

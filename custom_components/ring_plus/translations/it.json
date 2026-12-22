@@ -108,6 +108,15 @@
     },
     "no_user_id": {
       "message": "Ring non ha restituito l'ID utente dell'account, quindi la modalità di 1 minuto propria del citofono non è disponibile. Usa un intervallo di 2 minuti o più."
+    },
+    "ring_not_loaded": {
+      "message": "L'integrazione Ring non è ancora caricata."
+    },
+    "ring_structure_changed": {
+      "message": "L'integrazione Ring ha una struttura sconosciuta, probabilmente dopo un aggiornamento di Home Assistant: {error}"
+    },
+    "intercom_not_ready": {
+      "message": "{name} è nuovo nell'account Ring. Ricarica l'integrazione Ring (Impostazioni > Dispositivi e servizi > Ring) perché configuri il citofono."
     }
   },
   "options": {

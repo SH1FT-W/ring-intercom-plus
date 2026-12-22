@@ -321,19 +321,25 @@ async def test_unlock_in_ring_history_reaches_last_opened(
     assert state.attributes["source"] == "ring_history"
 
 
-async def test_new_intercom_appears_only_after_ring_reload(
+async def test_new_intercom_waits_for_ring_reload(
     hass: HomeAssistant, cloud: FakeCloud, ring_entry: MockConfigEntry, setup: MockConfigEntry
 ) -> None:
-    """HA Ring keeps its device list until it reloads (its regular poll adds no device); Ring Intercom Plus
-    reloads with it and then takes over the new intercom. If HA Ring ever adds devices while running, the
-    first assert fails and Ring Intercom Plus has to add them too.
+    """HA Ring creates device and entities of a new intercom only when it reloads.
+
+    Its device list already names the intercom after the next poll since ring-doorbell 0.11 (HA 2026.12.3), before
+    only after the reload. If Ring Intercom Plus reloads in between (here: a PIN is set), it must leave the new
+    intercom alone; once Ring has reloaded, it takes it over on Ring's device.
     """
     back_door = {**INTERCOM, "id": 654321, "description": "Back Door", "device_id": "aa:bb:cc:dd:ee:01"}
     cloud.intercoms = [INTERCOM, back_door]
     await ring_entry.runtime_data.devices_coordinator.async_refresh()  # the regular poll of HA Ring
     await hass.async_block_till_done()
-    assert [device.id for device in ring_entry.runtime_data.devices.all_devices] == [DEVICE_API_ID]
-    assert len(setup.runtime_data.intercoms) == 1
+    hass.config_entries.async_update_entry(setup, options={"unlock_code": "1234"})
+    await hass.async_block_till_done()
+    assert setup.state is ConfigEntryState.LOADED
+    assert [coordinator.api.device_api_id for coordinator in setup.runtime_data.intercoms] == [DEVICE_API_ID]
+    ours = er.async_entries_for_config_entry(er.async_get(hass), setup.entry_id)
+    assert ours and all(entry.device_id for entry in ours)
 
     assert await hass.config_entries.async_reload(ring_entry.entry_id)
     await hass.async_block_till_done()

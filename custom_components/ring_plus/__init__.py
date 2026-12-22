@@ -100,7 +100,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: RingPlusConfigEntry) -> 
     """Intercoms aus der HA-Ring-Integration übernehmen."""
     ring_entry = _ring_entry(hass)
     if ring_entry is None:
-        raise ConfigEntryNotReady("Die Ring-Integration ist noch nicht geladen")
+        raise ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="ring_not_loaded")
 
     async def query(url: str, **kwargs: Any) -> RingResponse:
         # Bei jedem Aufruf neu nachschlagen: lädt Ring neu, gibt es ein neues Ring-Objekt
@@ -113,9 +113,40 @@ async def async_setup_entry(hass: HomeAssistant, entry: RingPlusConfigEntry) -> 
     try:
         devices = list(ring_entry.runtime_data.devices.all_devices)
     except AttributeError as err:
-        # Aufbau der HA-Ring-Integration hat sich geändert → im Log sichtbar statt still kaputt
-        raise ConfigEntryNotReady(f"Ring-Integration hat einen unbekannten Aufbau: {err}") from err
-    intercoms = [device for device in devices if getattr(device, "kind", None) in INTERCOM_KINDS]
+        # The structure of the HA Ring integration changed: visible in the log instead of silently broken
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN,
+            translation_key="ring_structure_changed",
+            translation_placeholders={"error": str(err)},
+        ) from err
+    listed = [device for device in devices if getattr(device, "kind", None) in INTERCOM_KINDS]
+
+    device_registry = dr.async_get(hass)
+    # Unique IDs of Ring's own entities start with the cloud ID of their device
+    set_up_by_ring = {
+        ring_entity.unique_id.split("-", 1)[0]
+        for ring_entity in er.async_entries_for_config_entry(er.async_get(hass), ring_entry.entry_id)
+    }
+    intercoms: list[tuple[Any, dr.DeviceEntry | None]] = []
+    for device in listed:
+        device_entry = device_registry.async_get_device_by_identifier(
+            (RING_DOMAIN, str(device.device_id)), ring_entry.entry_id
+        )
+        if device_entry is None and str(device.id) not in set_up_by_ring:
+            # New in the Ring account: Ring lists it with its next poll (ring-doorbell 0.11, HA 2026.12.3), but
+            # creates its device and event entities only when it reloads. Until then it would get entities without
+            # a device that never see a ring; Ring's reload brings Ring Intercom Plus back here.
+            _LOGGER.warning("%s is new in the Ring account: reload the Ring integration to add it", device.name)
+            continue
+        if device_entry is None:
+            _LOGGER.warning("Ring device of %s not found, its entities have no device", device.name)
+        intercoms.append((device, device_entry))
+    if listed and not intercoms:
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN,
+            translation_key="intercom_not_ready",
+            translation_placeholders={"name": ", ".join(str(device.name) for device in listed)},
+        )
 
     try:
         user_id = await async_get_user_id(query)
@@ -125,14 +156,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: RingPlusConfigEntry) -> 
 
     state = await async_get_state(hass)
     schedule = entry.options.get(CONF_AUTO_UNLOCK_SCHEDULE) or None
-    device_registry = dr.async_get(hass)
     data = RingPlusData()
-    for device in intercoms:
-        device_entry = device_registry.async_get_device_by_identifier(
-            (RING_DOMAIN, str(device.device_id)), ring_entry.entry_id
-        )
-        if device_entry is None:
-            _LOGGER.warning("Ring-Gerät %s nicht gefunden, Entitäten ohne Gerät", device.name)
+    for device, device_entry in intercoms:
         coordinator = IntercomCoordinator(
             hass,
             entry,

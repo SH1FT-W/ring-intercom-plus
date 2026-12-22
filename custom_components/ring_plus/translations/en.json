@@ -108,6 +108,15 @@
     },
     "no_user_id": {
       "message": "Ring did not return the user ID of the account, so the intercom's own 1 minute mode is not available. Use a time window of 2 minutes or more."
+    },
+    "ring_not_loaded": {
+      "message": "The Ring integration is not loaded yet."
+    },
+    "ring_structure_changed": {
+      "message": "The Ring integration has an unknown structure, probably after a Home Assistant update: {error}"
+    },
+    "intercom_not_ready": {
+      "message": "{name} is new in the Ring account. Reload the Ring integration (Settings > Devices & services > Ring) so that it sets the intercom up."
     }
   },
   "options": {

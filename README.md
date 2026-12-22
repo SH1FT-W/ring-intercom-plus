@@ -142,12 +142,12 @@ data:
 
 - Tested on a Ring Intercom (Audio). The video model uses the same commands but is untested.
 - If the Ring integration stops getting push messages (a known problem), a ring is still detected from its "Last activity" about a minute later, and a repair suggests reloading Ring after two such rings in a row. Such a ring never opens the door.
-- A new intercom: the Ring integration lists it only after it is reloaded (or after a Home Assistant restart). Ring Intercom Plus reloads together with Ring and adds the new intercom by itself.
+- A new intercom: reload the Ring integration (or restart Home Assistant), only then does it set the intercom up. Ring Intercom Plus reloads together with Ring and adds the new intercom by itself.
 
 <details>
 <summary>Troubleshooting</summary>
 
-- **"Retrying setup"** after start: the Ring integration is not loaded yet, or its internal structure changed (message in the log). Ring Intercom Plus loads by itself once Ring is loaded.
+- **"Retrying setup"**: the message next to it gives the reason. The Ring integration is not loaded yet (Ring Intercom Plus then loads by itself), the intercom is new in the Ring account (reload the Ring integration), or Ring's internal structure changed after an update (please open an issue).
 - **Ding does not react.** The event entities of the Ring integration (ding and intercom unlock) must be enabled. Renaming them is fine.
 - **Next ring opens fails with "user ID".** Ring did not return the user ID (see the log). Time windows of 2 minutes or more and the schedule keep working.
 - **"Unlock duration" is missing.** It exists only on analog systems, as in the Ring app.

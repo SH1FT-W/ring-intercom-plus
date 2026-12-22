@@ -6,7 +6,7 @@
 
 Worauf sich dieses Repo bei Home Assistant verlässt. Bei jeder Änderung am Code mitpflegen.
 
-**Getestet mit:** HA 2026.9.3 (ring-doorbell 0.9.14), zuletzt auch HA 2026.12.0 (03.12.2026, ring-doorbell unverändert 0.9.14, nur Fremdwarnungen; der nachgebaute Ring-Eintrag in `tests/conftest.py` gibt beim Entladen ab 2026.12 `None` zurück, wie es HA von Kern-Integrationen verlangt) · **Mindestversion:** 2026.9.0 (`hacs.json`)
+**Getestet mit:** HA 2026.9.3 (ring-doorbell 0.9.14), zuletzt auch HA 2026.12.3 (22.12.2026, ring-doorbell 0.11.1, nur Fremdwarnungen; der nachgebaute Ring-Eintrag in `tests/conftest.py` gibt beim Entladen ab 2026.12 `None` zurück, wie es HA von Kern-Integrationen verlangt) · **Mindestversion:** 2026.9.0 (`hacs.json`)
 
 `tests/test_ha_ring.py` richtet die **echte** HA-Ring-Integration der installierten HA-Version ein (nur das Netz
 unter `ring_doorbell.Auth` und der Push-Empfänger sind gefälscht) und lädt Ring Intercom Plus darauf. Die übrigen
@@ -25,7 +25,8 @@ Tests nutzen einen nachgebauten Ring-Eintrag (`tests/conftest.py`) und prüfen n
 | Ring-Sensor `<api_id>-last_activity` (wird regelmäßig abgefragt) mit Attributen `category` (`ding`) und `created_at` | `__init__.py` `_listen_for_dings`, `_activity_handler` | `test_ha_ring.py::test_last_activity_fallback_reaches_ring_plus` |
 | Nach Neuladen von Ring gehen dessen Event-Entitäten auf `unavailable` und kommen mit dem alten Zustand zurück → kein neues Ereignis (letzter echter Zustand je unique_id, gespeichert über Reload und Neustart) | `__init__.py` `_listen_for_dings._changed` | `test_ha_ring.py::test_ring_reload_does_not_open`; `test_auto_unlock.py::test_ring_reload_is_no_ding`, `::test_ring_reload_with_slow_listener_is_no_ding` |
 | Registry-Ereignis `EVENT_ENTITY_REGISTRY_UPDATED` mit `action`, `entity_id`, `old_entity_id` (Umbenennen/spätes Auftauchen) | `__init__.py` `_registry_updated` | `test_setup.py::test_ding_entity_renamed`, `::test_ding_entity_appears_later` |
-| Die Geräteliste von Ring (`runtime_data.devices`) ändert sich nur beim (Neu-)Laden des `ring`-Eintrags, nicht bei dessen regelmäßiger Abfrage (ring_doorbell baut `RingDevices` einmal); eine neue Intercom kommt daher nur über das Mit-Neuladen an, kein eigenes Nachlegen von Entitäten | `__init__.py` `async_setup_entry`, `_watch_ring_entry` | `test_ha_ring.py::test_new_intercom_appears_only_after_ring_reload`, `test_setup.py::test_new_intercom_after_ring_reload` |
+| Gerät und Entitäten einer neuen Intercom legt HA-Ring nur beim (Neu-)Laden an; sie kommt daher über das Mit-Neuladen an, kein eigenes Nachlegen von Entitäten. **Geändert mit HA 2026.12.3 (ring-doorbell 0.9.14 → 0.11.1):** die Geräteliste (`runtime_data.devices.all_devices`) wird jetzt bei jeder Abfrage von Ring abgeglichen (`RingDevices.update`) und nennt die neue Intercom schon vorher. Eine Intercom ohne Ring-Gerät **und** ohne Ring-Entität wird deshalb ausgelassen (Log), gibt es keine andere: „wird erneut versucht“ mit Hinweis, Ring neu zu laden | `__init__.py` `async_setup_entry`, `_watch_ring_entry` | `test_ha_ring.py::test_new_intercom_waits_for_ring_reload`, `test_setup.py::test_new_intercom_after_ring_reload`, `::test_new_intercom_before_ring_reload_is_left_out`, `::test_only_intercom_before_ring_reload_retries` |
+| Unique IDs aller Ring-Entitäten beginnen mit der Cloud-ID ihres Geräts (`<api_id>-…`) | `__init__.py` `async_setup_entry` (`set_up_by_ring`) | `test_ha_ring.py::test_entity_unique_ids_and_device` |
 | `SIGNAL_CONFIG_ENTRY_CHANGED` liefert `(ConfigEntryChange, ConfigEntry)`; Wechsel des `ring`-Eintrags nach `LOADED` oder `REMOVED` | `__init__.py` `_watch_ring_entry` | `test_setup.py::test_ring_reload_reloads_ring_plus`, `::test_ring_removed` (mit nachgebautem Ring-Eintrag) |
 | Die Event-Entitäten von Ring feuern bei **jedem** Ereignis des Geräts erneut, solange ein Alarm aktiv ist (ca. 3 Min), und beim (Neu-)Start des Push-Empfängers → ein Feuern ist kein neues Klingeln | `coordinator.py` `_async_auto_open`, `async_handle_unlock` | `test_ha_ring.py::test_unlock_push_fires_ding_entity_again_without_opening`; `test_auto_unlock.py::test_window_armed_after_ring_does_not_open_on_refire`, `::test_restart_does_not_open_for_ring_already_opened` |
 | `runtime_data.listen_coordinator.alerts[(api_id, kind)]` = ring_doorbell `RingEvent` mit `id`, `now` (Ring-Zeit in s), `is_update`; neues Klingeln = neue Ring-`id` (Entsperren: Zähler-`id@now`), Auto-Öffnen nur bei `now` ≤ 30 s alt. Fehlt der Aufbau: kein Auto-Öffnen, Warnung im Log | `__init__.py` `_alert_lookup` | `test_ha_ring.py::test_push_alert_shape_and_auto_open`; `test_auto_unlock.py::test_window_ring_structure_changed_fails_closed`, `::test_window_old_ring_does_not_open` |
@@ -71,4 +72,5 @@ LC_ALL=en_US.UTF-8 TZ=UTC .venv/bin/python -m pytest -q -p no:logging tests/test
 ```
 
 Gegen die neueste HA: GitHub-Job „Tests gegen neueste HA (Frühwarnung)“ in `.github/workflows/pruefung.yml`
-(montags, entfernt die Pins aus `requirements_test.txt`).
+(montags, entfernt die Pins aus `requirements_test.txt` und nimmt die Pakete von `ring`, `ffmpeg` und `camera` in den
+Versionen, die diese HA pinnt).

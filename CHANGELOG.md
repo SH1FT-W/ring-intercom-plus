@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Fix for Home Assistant 2026.12.3:** its Ring integration now lists a new intercom before it has set it up. If Ring Intercom Plus reloaded in that time (for example after setting a PIN), the new intercom got entities without a device that never showed a ring. It is now added when the Ring integration reloads; if it is the only intercom, the setup says to reload the Ring integration.
+- The reasons for "Retrying setup" are shown in your language (they were always German).
+
 ## 26.12.4 – 20.12.2026
 
 - **PIN no longer lost by accident:** opening Configure > PIN for the door opener and saving without typing anything used to remove the PIN, because the password field never shows the current one. An empty field now keeps the current setting; removing the PIN takes the new checkbox "Remove PIN" (shown only while a PIN is set).

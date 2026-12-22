@@ -52,6 +52,7 @@ async def test_waits_for_ring(hass: HomeAssistant) -> None:
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert entry.error_reason_translation_key == "ring_not_loaded"  # shown in the user's language
 
 
 async def test_no_analog_no_duration(hass: HomeAssistant, ring: FakeRing, ring_entry: MockConfigEntry) -> None:
@@ -73,6 +74,7 @@ async def test_ring_structure_changed(hass: HomeAssistant, ring: FakeRing, ring_
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert entry.error_reason_translation_key == "ring_structure_changed"
 
 
 @pytest.mark.parametrize("broken", ["missing_id", "error"])
@@ -160,6 +162,33 @@ async def test_new_intercom_after_ring_reload(
     lock = er.async_get(hass).async_get("lock.back_door_turoffner")
     assert lock is not None and lock.unique_id == "654321-door" and lock.device_id == device.id
     assert hass.states.get("lock.front_door_turoffner").state == "locked"  # the first intercom keeps its entities
+
+
+async def test_new_intercom_before_ring_reload_is_left_out(
+    hass: HomeAssistant, ring_entry: MockConfigEntry, setup: MockConfigEntry
+) -> None:
+    """Ring already lists a new intercom but has no device or entities for it: no entities without a device."""
+    ring_entry.runtime_data.devices.all_devices.append(fake_intercom(654321, "aa:bb:cc:dd:ee:01", "Back Door"))
+    assert await hass.config_entries.async_reload(setup.entry_id)
+    await hass.async_block_till_done()
+    assert setup.state is ConfigEntryState.LOADED
+    assert [coordinator.device_name for coordinator in setup.runtime_data.intercoms] == ["Front Door"]
+    assert not [
+        entry
+        for entry in er.async_entries_for_config_entry(er.async_get(hass), setup.entry_id)
+        if entry.unique_id.startswith("654321-")
+    ]
+
+
+async def test_only_intercom_before_ring_reload_retries(hass: HomeAssistant, ring_entry: MockConfigEntry) -> None:
+    """The first intercom of the account has no Ring device yet: retry and say what to do."""
+    ring_entry.runtime_data.devices.all_devices = [fake_intercom(654321, "aa:bb:cc:dd:ee:01", "Back Door")]
+    entry = MockConfigEntry(domain=DOMAIN, data={})
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert entry.error_reason_translation_key == "intercom_not_ready"
+    assert entry.error_reason_translation_placeholders == {"name": "Back Door"}
 
 
 async def test_ring_removed(hass: HomeAssistant, ring_entry: MockConfigEntry, setup: MockConfigEntry) -> None:

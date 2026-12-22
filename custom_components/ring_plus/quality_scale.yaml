@@ -96,7 +96,7 @@ rules:
   docs-use-cases: done
   dynamic-devices:
     status: todo
-    comment: Eine neue Intercom in der Ring-Integration braucht ein Neuladen von Ring Intercom Plus (passiert automatisch, wenn Ring neu lädt).
+    comment: Eine neue Intercom kommt dazu, sobald die Ring-Integration neu lädt (Ring Intercom Plus lädt dann mit); Ring selbst legt neue Geräte nicht im Betrieb an.
   entity-category: done
   entity-device-class: done
   entity-disabled-by-default:

@@ -108,6 +108,15 @@
     },
     "no_user_id": {
       "message": "Ring heeft de gebruikers-ID van het account niet teruggegeven, daarom is de eigen 1-minuutmodus van de intercom niet beschikbaar. Gebruik een tijdvenster van 2 minuten of meer."
+    },
+    "ring_not_loaded": {
+      "message": "De Ring-integratie is nog niet geladen."
+    },
+    "ring_structure_changed": {
+      "message": "De Ring-integratie heeft een onbekende structuur, waarschijnlijk na een update van Home Assistant: {error}"
+    },
+    "intercom_not_ready": {
+      "message": "{name} is nieuw in het Ring-account. Herlaad de Ring-integratie (Instellingen > Apparaten & diensten > Ring), zodat die de intercom instelt."
     }
   },
   "options": {

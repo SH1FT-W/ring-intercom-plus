@@ -108,6 +108,15 @@
     },
     "no_user_id": {
       "message": "Ring hat die Benutzer-ID des Kontos nicht geliefert, daher gibt es den eigenen 1-Minuten-Modus der Intercom nicht. Bitte ein Zeitfenster ab 2 Minuten nutzen."
+    },
+    "ring_not_loaded": {
+      "message": "Die Ring-Integration ist noch nicht geladen."
+    },
+    "ring_structure_changed": {
+      "message": "Die Ring-Integration hat einen unbekannten Aufbau, vermutlich nach einem Home-Assistant-Update: {error}"
+    },
+    "intercom_not_ready": {
+      "message": "{name} ist neu im Ring-Konto. Lade die Ring-Integration neu (Einstellungen > Geräte & Dienste > Ring), damit sie die Intercom einrichtet."
     }
   },
   "options": {

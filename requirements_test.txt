@@ -1,5 +1,7 @@
 homeassistant==2026.9.3
 pytest-homeassistant-custom-component==0.13.366
+# The version HA 2026.9.3 pins; the test plugin only asks for "any", and habluetooth 10 dropped a helper it patches
+habluetooth==6.26.11
 # For tests/test_ha_ring.py (real HA Ring integration): its requirements and those of its dependencies
 # (ring, ffmpeg, camera), pinned as in the manifests of the HA version above.
 ring-doorbell==0.9.14

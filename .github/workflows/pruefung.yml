@@ -74,9 +74,17 @@ jobs:
       - name: Installieren (neueste)
         run: |
           uv venv --python 3.14
-          grep -v -i -E '^(homeassistant|pytest-homeassistant-custom-component)==' requirements_test.txt \
+          grep -v -i -E '^(homeassistant|pytest-homeassistant-custom-component|habluetooth)==' requirements_test.txt \
             | sed -E 's/==.*//' > /tmp/req-neu.txt
           uv pip install --prerelease=allow "pytest-homeassistant[bluetooth]" -r /tmp/req-neu.txt
+          # ring-doorbell & Co. in the versions this HA pins, not the newest on PyPI: that is what users run
+          .venv/bin/python - > /tmp/req-ha.txt <<'EOF'
+          import json, pathlib, homeassistant
+          components = pathlib.Path(homeassistant.__file__).parent / "components"
+          for name in ("ring", "ffmpeg", "camera"):
+              print(*json.loads((components / name / "manifest.json").read_text())["requirements"], sep="\n")
+          EOF
+          uv pip install -r /tmp/req-ha.txt
       - name: Alte Importe umleiten
         # Die Tests importieren für die Mindestversion noch pytest_homeassistant_custom_component;
         # hier zeigt der Name auf pytest_homeassistant.

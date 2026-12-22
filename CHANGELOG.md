@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.7 – 22.12.2026
+
 - **Fix:** removing the integration left the notice "Ring push messages are not arriving" under Repairs until the next restart. It now goes with it.
 
 ## 26.12.6 – 22.12.2026

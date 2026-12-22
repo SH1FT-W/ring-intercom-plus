@@ -9,7 +9,6 @@ ersetzen. An echter Hardware geprüft: Ring Intercom (Audio).
   Seriennummern, Heimnetz-Details, lokalen Pfade). Testdaten bleiben fiktiv (Geräte-ID `123456`, Profil-ID `98765`,
   MAC `aa:bb:cc:dd:ee:ff`, Gerät „Front Door“).
 - README, CHANGELOG, Release-Notizen, Issue-Texte und Commit-Texte auf Englisch.
-- Lokal committen ok, Push und Releases nur nach Rückfrage.
 - **Keine echten Geräte ansteuern:** Öffnen-Befehle öffnen eine echte Tür. Live-Tests nur mit dem Besitzer.
 
 ## Aufbau
@@ -41,7 +40,7 @@ ersetzen. An echter Hardware geprüft: Ring Intercom (Audio).
   `check_recording`, `chime_auto_detect`) – verstellen die Einrichtung.
 
 ## Version
-Versionen über `tools/next-version` (globale Regeln). CHANGELOG `## YY.M.N – DD.MM.YYYY`, englisch. Die
+CHANGELOG `## YY.M.N – DD.MM.YYYY`, englisch. Die
 Versions-Badge im README und die Versionszeile der Projektseite (`docs/index.html`) lesen die manifest.json selbst.
 
 ## Prüfen
@@ -57,7 +56,4 @@ Versions-Badge im README und die Versionszeile der Projektseite (`docs/index.htm
 - GitHub Actions `.github/workflows/pruefung.yml`: dasselbe bei Push/PR auf main, montags zusätzlich gegen die
   neueste HA, plus hassfest; Abdeckungsgrenze 95 %. `.github/workflows/hacs.yml`: HACS-Validierung.
 - `tools/next-version` und `tools/pruefe-uebersetzungen.py` sind byteidentische Kopien der gemeinsamen Vorlagen.
-- README-Bilder aus `docs/readme-images.json` mit `theme/v2/readme-images/render.mjs <repo>` aus sh1ft-w.github.io:
-  Titel-Banner `docs/images/readme-title-{light,dark}.webp` (2560 × 880) plus `readme-title-social.png` (1280 × 640) für die
-  GitHub-Vorschau, aus `title.name`, `title.line` und drei `title.lanes`. README- und Seitenaufbau nach
-  `repo-vorlagen/readme-muster.md` (Design v2: Hero mit den drei Bahnen, kein Titelbild im Hero).
+- README, Projektseite und Bilder (`docs/readme-images.json`) nach `repo-vorlagen/readme-muster.md`.

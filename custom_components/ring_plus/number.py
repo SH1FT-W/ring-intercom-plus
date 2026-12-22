@@ -45,7 +45,7 @@ class UnlockDurationNumber(RingPlusEntity, NumberEntity):
         return unlock_duration(self.coordinator.data or {})
 
     async def async_set_native_value(self, value: float) -> None:
-        settings = await self._run(self.coordinator.api.async_set_unlock_duration(self.coordinator.data, round(value)))
+        settings = await self._run(self.coordinator.api.async_set_unlock_duration(round(value)))
         self.coordinator.async_set_updated_data(settings)
 
 

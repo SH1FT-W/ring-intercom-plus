@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timedelta
 import json
+from typing import Any
 
 from conftest import ACTIVITY_ENTITY, DING_ENTITY, UNLOCK_ENTITY
 from homeassistant.core import HomeAssistant
@@ -302,3 +303,35 @@ async def test_active_call_error_keeps_state_and_retries(
     await hass.async_block_till_done()
     assert hass.states.get("binary_sensor.front_door_anruf_aktiv").state == "off"
     assert setup.runtime_data.intercoms[0]._call_timer is None
+
+
+async def test_setting_keeps_changes_from_the_ring_app(
+    hass: HomeAssistant, ring: FakeRing, setup: MockConfigEntry
+) -> None:
+    """The whole settings object goes back to Ring: a value changed in the Ring app since the last poll must stay."""
+    config = json.loads(ring.settings["config"])
+    config["analog"]["unlock_duration"] = 7000  # changed in the Ring app, not polled yet
+    ring.settings["config"] = json.dumps(config)
+    await _call(hass, "switch", "turn_on", "switch.front_door_ring_to_open")
+    assert ring.settings["ring_to_open"] is True
+    assert json.loads(ring.settings["config"])["analog"]["unlock_duration"] == 7000
+    assert hass.states.get("number.front_door_offnungsdauer").state == "7"
+
+
+async def test_two_settings_at_the_same_time(hass: HomeAssistant, ring: FakeRing, setup: MockConfigEntry) -> None:
+    """A scene sets Ring-to-Open and the unlock duration together: neither overwrites the other."""
+    query = ring.async_query
+
+    async def slow_query(url: str, **kwargs: Any) -> Any:
+        await asyncio.sleep(0)
+        response = await query(url, **kwargs)
+        await asyncio.sleep(0)
+        return response
+
+    ring.async_query = slow_query
+    await asyncio.gather(
+        _call(hass, "switch", "turn_on", "switch.front_door_ring_to_open"),
+        _call(hass, "number", "set_value", "number.front_door_offnungsdauer", value=6),
+    )
+    assert ring.settings["ring_to_open"] is True
+    assert json.loads(ring.settings["config"])["analog"]["unlock_duration"] == 6000

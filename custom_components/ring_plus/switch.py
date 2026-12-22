@@ -88,5 +88,5 @@ class RingToOpenSwitch(RingPlusEntity, SwitchEntity):
         await self._async_set(False)
 
     async def _async_set(self, enabled: bool) -> None:
-        settings = await self._run(self.coordinator.api.async_set_ring_to_open(self.coordinator.data, enabled))
+        settings = await self._run(self.coordinator.api.async_set_ring_to_open(enabled))
         self.coordinator.async_set_updated_data(settings)

@@ -8,8 +8,8 @@ Die Anmeldung kommt von der HA-Ring-Integration: `query` ist deren `Ring.async_q
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable
-import copy
 import json
 import time
 from typing import Any, Protocol
@@ -71,6 +71,7 @@ class IntercomApi:
     def __init__(self, query: Query, device_api_id: int) -> None:
         self._query = query
         self.device_api_id = device_api_id
+        self._settings_lock = asyncio.Lock()
 
     async def async_get_intercom_settings(self) -> dict[str, Any]:
         """Aktuelle `intercom_settings` (ring_to_open, unlock_mode, config …)."""
@@ -85,24 +86,29 @@ class IntercomApi:
         body = {key: value for key, value in settings.items() if value is not None}
         await self._query(SETTINGS_URL.format(self.device_api_id), method="PATCH", json={"intercom_settings": body})
 
-    async def async_set_ring_to_open(self, current: dict[str, Any], enabled: bool) -> dict[str, Any]:
-        """„Ring-to-Open“ (an) oder „Direkt öffnen“ (aus)."""
-        settings = copy.deepcopy(current)
-        settings["ring_to_open"] = enabled
-        await self._async_patch_intercom_settings(settings)
-        return settings
+    # The whole object goes back to Ring, so it is read right before each change and changes run one after another:
+    # otherwise a value changed in the Ring app since the last poll, or by a second change, would be reset.
 
-    async def async_set_unlock_duration(self, current: dict[str, Any], seconds: int) -> dict[str, Any]:
+    async def async_set_ring_to_open(self, enabled: bool) -> dict[str, Any]:
+        """„Ring-to-Open“ (an) oder „Direkt öffnen“ (aus)."""
+        async with self._settings_lock:
+            settings = await self.async_get_intercom_settings()
+            settings["ring_to_open"] = enabled
+            await self._async_patch_intercom_settings(settings)
+            return settings
+
+    async def async_set_unlock_duration(self, seconds: int) -> dict[str, Any]:
         """Wie lange der Türöffner betätigt wird (1–10 s, gespeichert in Millisekunden)."""
-        config = parse_config(current)
-        analog = config.get("analog")
-        if not isinstance(analog, dict):
-            raise IntercomCommandError("Öffnungsdauer gibt es nur bei analogen Anlagen")
-        analog["unlock_duration"] = int(seconds) * 1000
-        settings = copy.deepcopy(current)
-        settings["config"] = json.dumps(config, separators=(",", ":"))
-        await self._async_patch_intercom_settings(settings)
-        return settings
+        async with self._settings_lock:
+            settings = await self.async_get_intercom_settings()
+            config = parse_config(settings)
+            analog = config.get("analog")
+            if not isinstance(analog, dict):
+                raise IntercomCommandError("the unlock duration exists only on analog systems")
+            analog["unlock_duration"] = int(seconds) * 1000
+            settings["config"] = json.dumps(config, separators=(",", ":"))
+            await self._async_patch_intercom_settings(settings)
+            return settings
 
     async def async_rpc(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
         """JSON-RPC an die Intercom; liefert `result`, wirft bei Fehler oder code != 0."""

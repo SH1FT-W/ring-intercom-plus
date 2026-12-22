@@ -156,7 +156,7 @@ class IntercomCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             self.hw_revision = await self.api.async_hw_revision()
         except Exception as err:  # noqa: BLE001 – diagnostic value, may be missing
-            _LOGGER.debug("Hardware-Revision von %s nicht lesbar: %s", self.device_name, err)
+            _LOGGER.debug("Hardware revision of %s not readable: %s", self.device_name, err)
 
     # ---------- Saved state ----------
 
@@ -357,7 +357,7 @@ class IntercomCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if mode not in (MODE_WINDOW, MODE_SCHEDULE):
             return
         if abs(dt_util.utcnow() - alert.created) > EVENT_MAX_AGE:
-            _LOGGER.warning("Auto-Öffnen %s: Klingeln zu alt, Tür bleibt zu", self.device_name)
+            _LOGGER.warning("Next ring opens %s: ring too old, the door stays closed", self.device_name)
             return
         if self._open_task is not None and not self._open_task.done():
             return  # the door is being opened already
@@ -369,9 +369,9 @@ class IntercomCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             await self.api.async_unlock_door()
         except Exception as err:  # noqa: BLE001 – logged; the window stays for the next ring
-            _LOGGER.error("Auto-Öffnen %s: Tür nicht geöffnet: %s", self.device_name, err)
+            _LOGGER.error("Next ring opens %s: door not opened: %s", self.device_name, err)
             return
-        _LOGGER.info("Auto-Öffnen %s: Tür nach Klingeln geöffnet (%s)", self.device_name, mode)
+        _LOGGER.info("Next ring opens %s: door opened after a ring (%s)", self.device_name, mode)
         if mode == MODE_WINDOW and self.auto_unlock_mode == MODE_WINDOW:
             self._clear_window()  # "next ring": used up
         self._record_open(dt_util.utcnow(), SOURCE_AUTO_UNLOCK)
@@ -484,7 +484,7 @@ class IntercomCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return  # old entry, e.g. right after a restart
         if self._last_push_ding is not None and abs(self._last_push_ding - created_at) <= PUSH_MATCH_WINDOW:
             return  # already came via push
-        _LOGGER.info("Klingeln von %s ohne Push erkannt (über Letzte Aktivität)", self.device_name)
+        _LOGGER.info("Ring of %s seen without push (through Last activity)", self.device_name)
         self._last_fallback_ding = now
         self.push_misses += 1
         if self.push_misses >= PUSH_MISSING_AFTER:
@@ -538,7 +538,7 @@ class IntercomCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             active = await self.api.async_active_call()
         except Exception as err:  # noqa: BLE001 – a cloud hiccup must not stop the polling
-            _LOGGER.debug("active_call von %s fehlgeschlagen: %s", self.device_name, err)
+            _LOGGER.debug("active_call of %s failed: %s", self.device_name, err)
             active = None  # unknown, not "no call": keep the last known state and ask again
         self._call_polls += 1
         if active is not None and active != self.active_call:

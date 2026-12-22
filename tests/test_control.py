@@ -335,3 +335,13 @@ async def test_two_settings_at_the_same_time(hass: HomeAssistant, ring: FakeRing
     )
     assert ring.settings["ring_to_open"] is True
     assert json.loads(ring.settings["config"])["analog"]["unlock_duration"] == 6000
+
+
+async def test_pin_with_other_digits(hass: HomeAssistant, ring: FakeRing, setup: MockConfigEntry) -> None:
+    """Some keyboards type other digits, which the code format accepts too: wrong PIN, not a crash."""
+    hass.config_entries.async_update_entry(setup, options={"unlock_code": "1234"})
+    await hass.async_block_till_done()
+    arabic = "".join(chr(0x0660 + int(digit)) for digit in "1234")
+    with pytest.raises(ServiceValidationError, match="Wrong PIN"):
+        await _call(hass, "lock", "unlock", "lock.front_door_turoffner", code=arabic)
+    assert ring.rpcs("unlock_door") == []

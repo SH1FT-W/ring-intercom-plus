@@ -106,7 +106,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: RingPlusConfigEntry) -> 
         # Bei jedem Aufruf neu nachschlagen: lädt Ring neu, gibt es ein neues Ring-Objekt
         current = _ring_entry(hass)
         if current is None:
-            raise RuntimeError("Ring-Integration nicht geladen")
+            raise RuntimeError("the Ring integration is not loaded")
         response: RingResponse = await current.runtime_data.api.async_query(url, **kwargs)
         return response
 
@@ -151,7 +151,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: RingPlusConfigEntry) -> 
     try:
         user_id = await async_get_user_id(query)
     except Exception as err:  # noqa: BLE001 – ohne ID fehlt nur „Nächstes Klingeln öffnet“
-        _LOGGER.warning("Ring-Benutzer-ID nicht lesbar, Auto-Öffnen nicht verfügbar: %s", err)
+        _LOGGER.warning("Ring user ID not readable, the 1 minute mode of Next ring opens is not available: %s", err)
         user_id = None
 
     state = await async_get_state(hass)
@@ -247,7 +247,7 @@ def _listen_for_dings(hass: HomeAssistant, entry: RingPlusConfigEntry, state: Pe
                 ):
                     last_value.setdefault(unique_id, current.state)
             else:
-                _LOGGER.info("Ring-Entität %s für %s nicht gefunden", unique_id.rsplit("-", 1)[-1], device_name)
+                _LOGGER.info("Ring entity %s of %s not found", unique_id.rsplit("-", 1)[-1], device_name)
         if handlers:
             unsubscribe.append(async_track_state_change_event(hass, list(handlers), _changed))
 
@@ -305,7 +305,7 @@ def _alert_lookup(hass: HomeAssistant, device_api_id: int) -> AlertLookup:
             key = str(alert.id) if kind == "ding" else f"{alert.id}@{alert.now}"
             return RingAlert(key, dt_util.utc_from_timestamp(float(alert.now)))
         except (AttributeError, TypeError, ValueError) as err:
-            _LOGGER.warning("Ring-Alarm für %s nicht lesbar (Aufbau der Ring-Integration geändert?): %s", kind, err)
+            _LOGGER.warning("Ring alert %s not readable (structure of the Ring integration changed?): %s", kind, err)
             return None
 
     return _lookup
@@ -339,7 +339,7 @@ def _watch_ring_entry(hass: HomeAssistant, entry: RingPlusConfigEntry, ring_entr
             reload = changed.state is ConfigEntryState.LOADED and last_state["value"] is not ConfigEntryState.LOADED
             last_state["value"] = changed.state
         if reload:
-            _LOGGER.debug("Ring-Eintrag %s (%s): Ring Intercom Plus wird neu geladen", changed.title, change)
+            _LOGGER.debug("Ring entry %s (%s): reloading Ring Intercom Plus", changed.title, change)
             hass.config_entries.async_schedule_reload(entry.entry_id)
 
     entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _entry_changed))

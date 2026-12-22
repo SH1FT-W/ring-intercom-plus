@@ -78,7 +78,7 @@ class IntercomApi:
         resp = await self._query(SETTINGS_URL.format(self.device_api_id), method="GET")
         settings = resp.json().get("intercom_settings")
         if not isinstance(settings, dict):
-            raise IntercomCommandError("Antwort enthält keine intercom_settings")
+            raise IntercomCommandError("answer without intercom_settings")
         return settings
 
     async def _async_patch_intercom_settings(self, settings: dict[str, Any]) -> None:
@@ -122,7 +122,7 @@ class IntercomApi:
             raise IntercomCommandError(f"{method}: {error}")
         result = data.get("result")
         if not isinstance(result, dict):
-            raise IntercomCommandError(f"{method}: keine Antwort")
+            raise IntercomCommandError(f"{method}: no answer")
         code = result.get("code")
         if code not in (0, None):
             raise IntercomCommandError(f"{method}: code {code}")

@@ -44,8 +44,9 @@ class DoorLock(RingPlusEntity, LockEntity):
         return not self.coordinator.door_unlocked
 
     async def async_unlock(self, **kwargs: Any) -> None:
-        # Vergleich in konstanter Zeit, damit die Antwortzeit nichts über die PIN verrät
-        if self._code and not hmac.compare_digest(str(kwargs.get(ATTR_CODE) or ""), self._code):
+        # Constant-time comparison, so the response time reveals nothing about the PIN. As bytes: `\d` in the code
+        # format also accepts digits of other scripts, which compare_digest refuses in a str
+        if self._code and not hmac.compare_digest(str(kwargs.get(ATTR_CODE) or "").encode(), self._code.encode()):
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="wrong_code")
         user = None
         if self._context is not None and self._context.user_id:

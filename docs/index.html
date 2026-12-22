@@ -12,14 +12,16 @@
 <meta property="og:title" content="Ring Intercom Plus for Home Assistant">
 <meta property="og:description" content="Door opener, ding, call active and more for the Ring Intercom in Home Assistant.">
 <meta property="og:image" content="https://sh1ft-w.github.io/ring-intercom-plus/images/readme-title-social.png">
-<link rel="icon" href="logo.png">
+<link rel="icon" href="logo-128.png">
 <!-- Shared SH1FT-W design, version 2 (tokens, Archivo, navigation, light/dark, DE/EN, the lanes) -->
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-italic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-normal.woff2" crossorigin>
 <link rel="stylesheet" href="https://sh1ft-w.github.io/theme/v2/theme.css">
 <script src="https://sh1ft-w.github.io/theme/v2/theme.js"></script>
 <style>
 /* Ring-Plus-Palette: kühles Weiß bei Tag, tiefes Blau bei Nacht, Akzent im Ring-Blau #1998D5 */
 :root {
-  --accent: #1998D5; --accent-ink: #0E6B9E; --on-accent: #ffffff;
+  --accent: #1998D5; --accent-ink: #0E6B9E; --on-accent: #ffffff; --fill: #147BAD;
   --sea: #1998D5; --sea-tint: rgba(25,152,213,0.10); --aqua: #3BB0E8;
   --ch-w: #8FA3B1; --ch-b: #2F7FD8; --ch-g: #2FA36A; --ch-r: #E0584A;
   --font: "Archivo", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -35,7 +37,7 @@
   --radius: 20px; --radius-lg: 28px; --max: 1200px;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --accent: #3BB0E8; --accent-ink: #6CC8F3; --on-accent: #04121B;
+  --accent: #3BB0E8; --accent-ink: #6CC8F3; --on-accent: #04121B; --fill: #3BB0E8;
   --sea: #3BB0E8; --sea-tint: rgba(59,176,232,0.14);
   --ch-w: #DCE6EC;
   --bg: #07121A; --bg-2: #0C1B26; --card: #10222F; --card-2: #162B3A;
@@ -45,7 +47,7 @@
   --shadow: 0 14px 34px -16px rgba(0,0,0,0.6); --shadow-lg: 0 48px 100px -36px rgba(0,0,0,0.85);
 } }
 :root[data-theme="dark"] {
-  --accent: #3BB0E8; --accent-ink: #6CC8F3; --on-accent: #04121B;
+  --accent: #3BB0E8; --accent-ink: #6CC8F3; --on-accent: #04121B; --fill: #3BB0E8;
   --sea: #3BB0E8; --sea-tint: rgba(59,176,232,0.14);
   --ch-w: #DCE6EC;
   --bg: #07121A; --bg-2: #0C1B26; --card: #10222F; --card-2: #162B3A;
@@ -71,7 +73,7 @@ code, .k { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 /* Knöpfe */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 12px;
-  font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; background: var(--sea); color: var(--on-accent); border: 0; cursor: pointer;
+  font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; background: var(--fill); color: var(--on-accent); border: 0; cursor: pointer;
   transition: transform .2s ease, filter .2s ease;
 }
 .btn:hover { text-decoration: none; filter: brightness(1.1); transform: translateY(-1px); }
@@ -134,7 +136,7 @@ section.tint { background: var(--bg-2); }
 .prof-head b { font-family: var(--display); font-size: 18px; }
 .days { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
 .days > span { font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: var(--chip); color: var(--ink-2); }
-.days > span.on { background: var(--sea); color: var(--on-accent); }
+.days > span.on { background: var(--fill); color: var(--on-accent); }
 .curve { display: block; width: 100%; height: auto; margin-top: 22px; }
 .curve .grid { stroke: var(--line); stroke-width: 1; }
 .curve .ax { fill: var(--ink-3); font: 500 11px var(--mono); }
@@ -250,7 +252,7 @@ footer .fine { flex-basis: 100%; line-height: 1.6; }
 
 <div class="navwrap">
   <nav class="nav" aria-label="Site">
-    <a class="brand" href="#top"><img src="logo.png" alt="">Ring Intercom Plus</a>
+    <a class="brand" href="#top"><img src="logo-128.png" alt="" width="28" height="28">Ring Intercom Plus</a>
     <div class="nav-links">
       <a href="#features"><span class="en">Features</span><span class="de">Funktionen</span></a>
       <a href="#compare" class="opt"><span class="en">Compared</span><span class="de">Vergleich</span></a>
@@ -271,7 +273,7 @@ footer .fine { flex-basis: 100%; line-height: 1.6; }
 <section class="hero" id="top">
   <div class="wrap">
     <div>
-      <img class="mark" src="logo.png" alt="" width="64" height="64">
+      <img class="mark" src="logo-128.png" alt="" width="64" height="64">
       <h1><span class="en">Your Ring Intercom, with the missing switches.</span><span class="de">Deine Ring Intercom, mit den fehlenden Schaltern.</span></h1>
       <p class="lead reveal d2"><span class="en">Ring Intercom Plus runs next to the official Ring integration and uses its login: <strong>door opener with optional PIN, ding, call active, Ring-to-Open, unlock duration and restart</strong>. Nothing to enter during setup.</span><span class="de">Ring Intercom Plus läuft neben der offiziellen Ring-Integration und nutzt deren Anmeldung: <strong>Türöffner mit optionaler PIN, Klingel, Anruf aktiv, Ring-to-Open, Öffnungsdauer und Neustart</strong>. Bei der Einrichtung gibt es nichts einzugeben.</span></p>
       <div class="cta reveal d3">
@@ -307,7 +309,7 @@ footer .fine { flex-basis: 100%; line-height: 1.6; }
 
       <div class="tile reveal d2"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6M10 2v6L4 20a1.5 1.5 0 0 0 1.3 2h13.4A1.5 1.5 0 0 0 20 20L14 8V2"/></svg></div><h3><span class="en">Next ring opens</span><span class="de">Nächstes Klingeln öffnet</span></h3><p><span class="en">Experimental: the next ring within 60 seconds opens the door, or within a time window of up to 8 hours, or while a schedule is on. Anyone who rings then opens it, without the PIN.</span><span class="de">Experimentell: das nächste Klingeln innerhalb von 60 Sekunden öffnet die Tür, oder in einem Zeitfenster bis 8 Stunden, oder solange ein Zeitplan an ist. Dann öffnet jeder, der klingelt, ohne PIN.</span></p></div>
     </div>
-    <p class="cap reveal"><span class="en"><b>New in 26.12:</b> French, Dutch, Spanish and Italian, a diagnostics download, and rings and the door opener keep working when Ring does not answer the settings check. Every change in the <a href="https://github.com/SH1FT-W/ring-intercom-plus/blob/main/CHANGELOG.md">changelog</a>.</span><span class="de"><b>Neu in 26.12:</b> Französisch, Niederländisch, Spanisch und Italienisch, ein Diagnose-Download, und Klingeln und Türöffner laufen weiter, wenn Ring die Einstellungsabfrage nicht beantwortet. Alle Änderungen im <a href="https://github.com/SH1FT-W/ring-intercom-plus/blob/main/CHANGELOG.md">Changelog</a>.</span></p>
+    <p class="cap reveal"><span class="en"><b>New in 26.12:</b> a repair tells you when a new intercom waits for a reload of Ring and does it for you (from Home Assistant 2026.12.3), French, Dutch, Spanish and Italian, a diagnostics download, and rings and the door opener keep working when Ring does not answer the settings check. Every change in the <a href="https://github.com/SH1FT-W/ring-intercom-plus/blob/main/CHANGELOG.md">changelog</a>.</span><span class="de"><b>Neu in 26.12:</b> Eine Reparatur meldet, wenn eine neue Gegensprechanlage auf das Neuladen von Ring wartet, und erledigt es (ab Home Assistant 2026.12.3), Französisch, Niederländisch, Spanisch und Italienisch, ein Diagnose-Download, und Klingeln und Türöffner laufen weiter, wenn Ring die Einstellungsabfrage nicht beantwortet. Alle Änderungen im <a href="https://github.com/SH1FT-W/ring-intercom-plus/blob/main/CHANGELOG.md">Changelog</a>.</span></p>
   </div>
 </section>
 
@@ -319,7 +321,7 @@ footer .fine { flex-basis: 100%; line-height: 1.6; }
     </div>
     <div class="reveal">
       <table class="tbl core">
-        <thead><tr><th></th><th><span class="en">Ring integration</span><span class="de">Ring-Integration</span></th><th><span class="en">With Ring Intercom Plus</span><span class="de">Mit Ring Intercom Plus</span></th></tr></thead>
+        <thead><tr><th><span class="en">Feature</span><span class="de">Funktion</span></th><th><span class="en">Ring integration</span><span class="de">Ring-Integration</span></th><th><span class="en">With Ring Intercom Plus</span><span class="de">Mit Ring Intercom Plus</span></th></tr></thead>
         <tbody>
           <tr><td><span class="en">Login to the Ring account</span><span class="de">Anmeldung beim Ring-Konto</span></td><td>&check;</td><td><span class="en">uses Ring's</span><span class="de">nutzt die von Ring</span></td></tr>
           <tr><td><span class="en">Ring and unlock events</span><span class="de">Ereignisse Klingeln und Entsperren</span></td><td>&check;</td><td>&check;</td></tr>
@@ -400,7 +402,7 @@ footer .fine { flex-basis: 100%; line-height: 1.6; }
       <details><summary><span class="en">Where is "Unlock duration"?</span><span class="de">Wo ist „Öffnungsdauer“?</span></summary><p><span class="en">Only analog systems have it, as in the Ring app.</span><span class="de">Nur analoge Anlagen haben sie, wie in der Ring-App.</span></p></details>
       <details><summary><span class="en">Where is "Next ring opens"?</span><span class="de">Wo ist „Nächstes Klingeln öffnet“?</span></summary><p><span class="en">Ring did not return the user ID of the account (see the log). Everything else keeps working.</span><span class="de">Ring hat die Benutzer-ID des Kontos nicht geliefert (siehe Protokoll). Der Rest läuft weiter.</span></p></details>
       <details><summary><span class="en">I come from ring-mqtt. Do my automations break?</span><span class="de">Ich komme von ring-mqtt. Gehen meine Automationen kaputt?</span></summary><p><span class="en">Rename the new entities to your old entity IDs; automations and dashboards then keep working.</span><span class="de">Benenne die neuen Entitäten auf die alten Entity-IDs um; Automationen und Dashboards laufen dann weiter.</span></p></details>
-      <details><summary><span class="en">How do I report a bug?</span><span class="de">Wie melde ich einen Fehler?</span></summary><p><span class="en">Open a <a href="https://github.com/SH1FT-W/ring-intercom-plus/issues">GitHub issue</a> with debug log lines. Remove your email address, tokens and device IDs first.</span><span class="de">Ein <a href="https://github.com/SH1FT-W/ring-intercom-plus/issues">GitHub-Issue</a> mit Debug-Logzeilen öffnen. Vorher E-Mail-Adresse, Tokens und Geräte-IDs entfernen.</span></p></details>
+      <details><summary><span class="en">How do I report a bug?</span><span class="de">Wie melde ich einen Fehler?</span></summary><p><span class="en">Attach the diagnostics to a <a href="https://github.com/SH1FT-W/ring-intercom-plus/issues">GitHub issue</a>: Settings, Devices &amp; services, Ring Intercom Plus, three dots, Download diagnostics. PIN, names and IDs are left out. If you add debug log lines, remove your email address, tokens and device IDs first.</span><span class="de">Die Diagnose an ein <a href="https://github.com/SH1FT-W/ring-intercom-plus/issues">GitHub-Issue</a> hängen: Einstellungen, Geräte &amp; Dienste, Ring Intercom Plus, drei Punkte, Diagnose herunterladen. PIN, Namen und IDs fehlen darin. Bei Debug-Logzeilen vorher E-Mail-Adresse, Tokens und Geräte-IDs entfernen.</span></p></details>
     </div>
   </div>
 </section>
@@ -419,7 +421,7 @@ footer .fine { flex-basis: 100%; line-height: 1.6; }
 
 <footer>
   <div class="wrap">
-    <span class="brand"><img src="logo.png" alt="">Ring Intercom Plus</span>
+    <span class="brand"><img src="logo-128.png" alt="" width="28" height="28">Ring Intercom Plus</span>
     <nav>
       <a href="https://github.com/SH1FT-W/ring-intercom-plus#readme">README</a>
       <a href="https://github.com/SH1FT-W/ring-intercom-plus/blob/main/CHANGELOG.md">Changelog</a>
@@ -453,7 +455,7 @@ footer .fine { flex-basis: 100%; line-height: 1.6; }
     function show(v) { if (v && el) el.textContent = 'Version ' + v; }
     fetch('https://raw.githubusercontent.com/SH1FT-W/ring-intercom-plus/main/custom_components/ring_plus/manifest.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.version) show(String(j.version)); else throw 0; })
+      .then(function (j) { if (j && /^\d+\.\d+\.\d+$/.test(j.version)) show(String(j.version)); else throw 0; })
       .catch(function () {
         fetch('https://api.github.com/repos/SH1FT-W/ring-intercom-plus/releases/latest')
           .then(function (r) { return r.ok ? r.json() : null; })

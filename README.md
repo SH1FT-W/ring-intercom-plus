@@ -33,7 +33,7 @@ Everything goes through the Ring cloud, using the requests the Ring app sends. R
 | Next ring opens (experimental) | | ✓ |
 | Ring-to-Open, unlock duration, restart | | ✓ |
 
-**New in 26.12:** French, Dutch, Spanish and Italian, a diagnostics download, and rings and the door opener keep working when Ring does not answer the settings check. Every change is in the [changelog](CHANGELOG.md).
+**New in 26.12:** a repair when a new intercom waits for a reload of Ring, French, Dutch, Spanish and Italian, a diagnostics download, and rings and the door opener keep working when Ring does not answer the settings check. Every change is in the [changelog](CHANGELOG.md).
 
 <a id="get-started"></a><a id="install"></a><a id="set-up"></a>
 ## Get started

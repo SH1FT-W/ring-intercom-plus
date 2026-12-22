@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.5 – 22.12.2026
+
 - **Fix for Home Assistant 2026.12.3:** its Ring integration now lists a new intercom before it has set it up. If Ring Intercom Plus reloaded in that time (for example after setting a PIN), the new intercom got entities without a device that never showed a ring. It is now added when the Ring integration reloads; if it is the only intercom, the setup says to reload the Ring integration.
 - **Fix:** changing Ring-to-Open or the unlock duration in Home Assistant could reset a setting changed in the Ring app in the last 5 minutes, and changing both at once (a scene) could lose one of them. The settings are now read right before each change.
 - The reasons for "Retrying setup" are shown in your language (they were always German), and log lines and error details are in English instead of German.

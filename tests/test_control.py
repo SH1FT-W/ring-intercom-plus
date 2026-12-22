@@ -282,6 +282,17 @@ async def test_repair_issue_while_push_is_missing(hass: HomeAssistant, setup: Mo
     assert coordinator.push_misses == 0
 
 
+async def test_push_repair_removed_with_the_entry(hass: HomeAssistant, setup: MockConfigEntry) -> None:
+    issue = (DOMAIN, f"push_missing_{setup.runtime_data.intercoms[0].ring_device_id}")
+    for seconds in (90, 30):
+        _activity(hass, dt_util.utcnow() - timedelta(seconds=seconds))
+        await hass.async_block_till_done()
+    assert issue in ir.async_get(hass).issues
+    await hass.config_entries.async_remove(setup.entry_id)
+    await hass.async_block_till_done()
+    assert issue not in ir.async_get(hass).issues
+
+
 async def test_active_call_error_keeps_state_and_retries(
     hass: HomeAssistant, ring: FakeRing, setup: MockConfigEntry
 ) -> None:

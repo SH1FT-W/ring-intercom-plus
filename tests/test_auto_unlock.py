@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timedelta
 from typing import Any
+from unittest.mock import patch
 
 from conftest import ACTIVITY_ENTITY, DING_ENTITY, UNLOCK_ENTITY
 from homeassistant.config_entries import ConfigEntryState
@@ -751,3 +752,34 @@ async def test_settings_unreadable_keeps_ding_and_door_opener(
     await _call(hass, "lock", "unlock", LOCK)
     assert hass.states.get(LOCK).state == "unlocked"
     assert len(ring.rpcs("unlock_door")) == 1
+
+
+async def test_remove_while_the_door_opens(
+    hass: HomeAssistant, setup: MockConfigEntry, hass_storage: dict[str, Any]
+) -> None:
+    """Ring answers after the integration was removed: the file does not come back."""
+    coordinator = setup.runtime_data.intercoms[0]
+    started, answer = asyncio.Event(), asyncio.Event()
+
+    async def slow() -> None:
+        started.set()
+        await answer.wait()
+
+    with patch.object(coordinator.api, "async_unlock_door", slow):
+        opening = hass.async_create_task(coordinator.async_open_door())
+        await started.wait()
+        await hass.config_entries.async_remove(setup.entry_id)
+        answer.set()
+        await opening
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=5))
+    await hass.async_block_till_done()
+    assert STORAGE_KEY not in hass_storage
+
+
+async def test_remove_deletes_an_unreadable_file(hass: HomeAssistant, hass_storage: dict[str, Any]) -> None:
+    """Never loaded entry and a file written by a newer version (after a downgrade)."""
+    hass_storage[STORAGE_KEY] = {"version": 99, "minor_version": 1, "key": STORAGE_KEY, "data": {}}
+    entry = MockConfigEntry(domain=DOMAIN, title="x", data={})
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_remove(entry.entry_id)
+    assert STORAGE_KEY not in hass_storage

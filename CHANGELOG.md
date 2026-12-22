@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fix:** removing the integration left the notice "Ring push messages are not arriving" under Repairs until the next restart. It now goes with it.
+
 ## 26.12.6 – 22.12.2026
 
 - **New intercom under Repairs:** when you add another Ring Intercom to your account, Home Assistant's Ring integration sets it up only after a reload. This was only a line in the log; now a repair names the intercom, and confirming it reloads Ring and adds the intercom with all its functions. The repair goes away by itself if you reload Ring yourself. (Needs Home Assistant 2026.12.3 or newer, older versions learn about a new intercom only when Ring reloads.)

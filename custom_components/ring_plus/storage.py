@@ -28,6 +28,7 @@ class PersistentState:
     def __init__(self, hass: HomeAssistant) -> None:
         self._store: Store[dict[str, dict[str, Any]]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self.data: dict[str, dict[str, Any]] = {}
+        self._removed = False
 
     async def async_load(self) -> None:
         loaded = await self._store.async_load()
@@ -41,9 +42,11 @@ class PersistentState:
 
     @callback
     def async_save(self) -> None:
-        self._store.async_delay_save(lambda: self.data, 0)
+        if not self._removed:  # a door opening still running ends after the integration was removed
+            self._store.async_delay_save(lambda: self.data, 0)
 
     async def async_remove(self) -> None:
+        self._removed = True
         self.data = {}
         await self._store.async_remove()
 

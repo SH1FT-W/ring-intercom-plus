@@ -413,7 +413,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: RingPlusConfigEntry) ->
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: RingPlusConfigEntry) -> None:
-    """Integration removed: delete the saved time window, schedule pause and "last opened"."""
-    await (await async_get_state(hass)).async_remove()
-    hass.data.pop(DATA_STATE, None)
-    _update_new_intercom_issues(hass, [])
+    """Integration removed: delete the saved time window, schedule pause, "last opened" and all repair notices."""
+    # Not loaded first: a file that cannot be read (newer version, damaged) has to go as well
+    await (hass.data.pop(DATA_STATE, None) or PersistentState(hass)).async_remove()
+    # Single entry, so every notice of this integration belongs to it (new intercom, push missing)
+    for domain, issue_id in list(ir.async_get(hass).issues):
+        if domain == DOMAIN:
+            ir.async_delete_issue(hass, DOMAIN, issue_id)
